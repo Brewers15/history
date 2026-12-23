@@ -39,7 +39,6 @@
       --shadow: 0 6px 20px rgba(27, 42, 74, 0.08);
     }
 
-    /* Applying font-size to html makes every rem-based text element scale with A- / A+ */
     html {
       font-size: calc(16px * var(--font-scale));
     }
@@ -510,12 +509,28 @@
 
     .explanation {
       margin-top: 12px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       border-left: 4px solid var(--gold);
       background: var(--surface);
       border-radius: 0 8px 8px 0;
       font-size: 0.92rem;
       color: var(--text);
+    }
+
+    .wiki-snippet {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      color: #363c45;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .wiki-snippet-loading {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-style: italic;
     }
 
     .quiz-banner {
@@ -991,6 +1006,10 @@
     let currentOtdTab = "events";
     let isFetchingTodayQuestions = false;
 
+    // Cache for live Wikipedia background summaries on quiz answers
+    const wikiSummaryCache = {};
+    const wikiFetchInFlight = new Set();
+
     function getDateKey(offsetDays = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
@@ -1009,7 +1028,6 @@
       return new Date(y, m - 1, d);
     }
 
-    // Returns the Sunday dateKey for the week containing dateKey
     function getWeekStartKey(dateKey) {
       const d = parseDateKey(dateKey);
       d.setDate(d.getDate() - d.getDay());
@@ -1042,6 +1060,14 @@
       return `History · ${diff.charAt(0).toUpperCase() + diff.slice(1)}`;
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function setSyncStatus(state, message) {
       const dot = document.getElementById("syncDot");
       const txt = document.getElementById("syncText");
@@ -1067,7 +1093,55 @@
     }
 
     // =========================================================================
-    // 5. THE TRIVIA API + FIREBASE CACHING
+    // 5. LIVE WIKIPEDIA SUMMARY LOOKUP (For answered quiz questions)
+    // =========================================================================
+    function trimToSentences(text, maxSentences = 3) {
+      if (!text) return "";
+      const cleaned = text.replace(/\s+/g, " ").trim();
+      const matches = cleaned.match(/[^.!?]+[.!?]+(?:\s|$)/g);
+      if (!matches) return cleaned;
+      return matches.slice(0, maxSentences).join("").trim();
+    }
+
+    async function fetchWikiContextForQuestion(q) {
+      const key = q.id;
+      if (wikiSummaryCache[key] || wikiFetchInFlight.has(key)) return;
+      wikiFetchInFlight.add(key);
+
+      const answerText = q.options[q.answer];
+      const fallbackUrl = `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(answerText)}`;
+
+      try {
+        // Search Wikipedia for the best matching article title using answer + question context
+        const searchQuery = `${answerText}`;
+        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(searchQuery)}&srlimit=1&format=json&origin=*`;
+        const searchRes = await fetch(searchUrl);
+        if (!searchRes.ok) throw new Error("Wiki search failed");
+        const searchData = await searchRes.json();
+        const topTitle = searchData?.query?.search?.[0]?.title;
+
+        if (!topTitle) {
+          wikiSummaryCache[key] = { extract: "", url: fallbackUrl, title: "" };
+        } else {
+          const summaryUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topTitle.replace(/ /g, "_"))}`;
+          const sumRes = await fetch(summaryUrl);
+          if (!sumRes.ok) throw new Error("Wiki summary failed");
+          const sumData = await sumRes.json();
+          const extract = trimToSentences(sumData.extract || "", 3);
+          const url = sumData?.content_urls?.desktop?.page || fallbackUrl;
+          wikiSummaryCache[key] = { extract, url, title: sumData.title || topTitle };
+        }
+      } catch (err) {
+        console.warn("Wiki summary lookup failed:", err);
+        wikiSummaryCache[key] = { extract: "", url: fallbackUrl, title: "" };
+      } finally {
+        wikiFetchInFlight.delete(key);
+        renderQuiz();
+      }
+    }
+
+    // =========================================================================
+    // 6. THE TRIVIA API + FIREBASE CACHING
     // =========================================================================
     function getFallbackForDate(dateKey) {
       let seed = 0;
@@ -1146,7 +1220,7 @@
     }
 
     // =========================================================================
-    // 6. FIREBASE REAL-TIME SYNC
+    // 7. FIREBASE REAL-TIME SYNC
     // =========================================================================
     function initFirebaseListeners() {
       if (!db) {
@@ -1224,6 +1298,7 @@
       playerRec.updatedAt = new Date().toISOString();
 
       renderAll();
+      fetchWikiContextForQuestion(todayQs[qIndex]);
 
       if (db) {
         try {
@@ -1261,7 +1336,7 @@
     }
 
     // =========================================================================
-    // 7. STATS, WEEKLY WINNERS & RENDERING
+    // 8. STATS, WEEKLY WINNERS & RENDERING
     // =========================================================================
     function computeWeeklyResults() {
       const currentWeekStart = getWeekStartKey(getDateKey(0));
@@ -1425,12 +1500,47 @@
           `;
         }).join("");
 
+        let expHtml = "";
+        if (isAnswered) {
+          const wiki = wikiSummaryCache[q.id];
+          if (!wiki && !wikiFetchInFlight.has(q.id)) {
+            fetchWikiContextForQuestion(q);
+          }
+
+          let wikiSection = "";
+          if (wiki) {
+            if (wiki.extract) {
+              wikiSection = `
+                <div class="wiki-snippet">
+                  <div>${escapeHtml(wiki.extract)}</div>
+                  <a class="history-link" href="${wiki.url}" target="_blank" rel="noopener">Read more on Wikipedia →</a>
+                </div>
+              `;
+            } else {
+              wikiSection = `
+                <div class="wiki-snippet">
+                  <a class="history-link" href="${wiki.url}" target="_blank" rel="noopener">Look up "${escapeHtml(q.options[q.answer])}" on Wikipedia →</a>
+                </div>
+              `;
+            }
+          } else {
+            wikiSection = `<div class="wiki-snippet-loading">Loading more facts from Wikipedia...</div>`;
+          }
+
+          expHtml = `
+            <div class="explanation">
+              <div><strong>${userAns === q.answer ? "Correct!" : "Good guess!"}</strong> ${escapeHtml(q.exp)}</div>
+              ${wikiSection}
+            </div>
+          `;
+        }
+
         return `
           <div class="question-box">
             <span class="tag">${q.category}</span>
             <div class="question-text">${qIdx + 1}. ${q.q}</div>
             <div class="options">${optsHtml}</div>
-            ${isAnswered ? `<div class="explanation"><strong>${userAns === q.answer ? "Correct!" : "Good guess!"}</strong> ${q.exp}</div>` : ""}
+            ${expHtml}
           </div>
         `;
       }).join("");
@@ -1520,7 +1630,7 @@
     }
 
     // =========================================================================
-    // 8. WIKIMEDIA "ON THIS DAY" LIVE API (Events + Notable Births)
+    // 9. WIKIMEDIA "ON THIS DAY" LIVE API (Events + Notable Births)
     // =========================================================================
     function switchOtdTab(tab) {
       currentOtdTab = tab;
@@ -1615,7 +1725,7 @@
     }
 
     // =========================================================================
-    // 9. MODALS (Saved Facts, Trophy Case, Yesterday's Recap)
+    // 10. MODALS (Saved Facts, Trophy Case, Yesterday's Recap)
     // =========================================================================
     function openSavedModal() {
       renderSavedUI();
@@ -1704,7 +1814,7 @@
     }
 
     // =========================================================================
-    // 10. BOOTSTRAP
+    // 11. BOOTSTRAP
     // =========================================================================
     document.getElementById("headerDate").textContent = formatDisplayDate();
     document.documentElement.style.setProperty("--font-scale", textScale);
