@@ -2,8 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Boppa Knows History</title>
+
+  <!-- Add to Home Screen / PWA Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Boppa History" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1b2a4a" />
+  <link rel="apple-touch-icon" id="appleTouchIcon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%231b2a4a'/%3E%3Ccircle cx='90' cy='90' r='72' fill='none' stroke='%23b88a32' stroke-width='6'/%3E%3Ctext x='90' y='112' font-size='84' text-anchor='middle'%3E%F0%9F%8F%9B%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231b2a4a'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%8F%9B%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" id="pwaManifest" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
@@ -28,6 +39,11 @@
       --shadow: 0 6px 20px rgba(27, 42, 74, 0.08);
     }
 
+    /* Applying font-size to html makes every rem-based text element scale with A- / A+ */
+    html {
+      font-size: calc(16px * var(--font-scale));
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
@@ -36,7 +52,7 @@
       background-image: radial-gradient(rgba(184, 138, 50, 0.07) 1px, transparent 1px);
       background-size: 24px 24px;
       color: var(--text);
-      font-size: calc(16px * var(--font-scale));
+      font-size: 1rem;
       line-height: 1.55;
       min-height: 100vh;
       padding-bottom: 60px;
@@ -214,10 +230,18 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 16px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
+    }
+
+    .header-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .card-kicker {
@@ -287,8 +311,9 @@
 
     .mini-stats {
       display: flex;
-      gap: 14px;
-      font-size: 0.85rem;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      font-size: 0.84rem;
       border-top: 1px solid var(--border);
       padding-top: 10px;
       color: var(--text);
@@ -298,12 +323,27 @@
       color: var(--navy);
     }
 
+    .week-banner {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--navy);
+    }
+
     .btn {
       font-family: inherit;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       border-radius: 10px;
-      padding: 9px 15px;
+      padding: 8px 14px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--navy);
@@ -311,6 +351,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
       transition: all 0.15s ease;
     }
 
@@ -331,6 +372,34 @@
     }
 
     .btn-gold:hover { filter: brightness(0.95); }
+
+    /* Sub-tabs (Events / Notable Births) */
+    .tab-bar {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fffdf8;
+    }
 
     /* Quiz */
     .quiz-meta {
@@ -484,6 +553,13 @@
       justify-content: space-between;
     }
 
+    .fact-actions-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
     /* Star / Heart Save Button */
     .save-btn {
       background: var(--surface);
@@ -620,11 +696,42 @@
       font-weight: 600;
     }
 
+    .trophy-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .trophy-pill {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .trophy-pill .count {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .trophy-pill .label {
+      font-size: 0.82rem;
+      color: #6b4e16;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
     @media (max-width: 640px) {
       .history-item { flex-direction: column; gap: 8px; }
       .header-inner { padding: 12px 14px; }
       .card { padding: 16px; }
       .player-btn { padding: 6px 11px; font-size: 0.84rem; }
+      .trophy-summary { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -670,9 +777,13 @@
           <div class="card-kicker">Family Standings</div>
           <h2 class="card-title" id="leaderboardTitle">Daily Showdown &amp; Leaderboard</h2>
         </div>
-        <button class="btn" onclick="openYesterdayModal()">📅 Yesterday's Recap</button>
+        <div class="header-btn-row">
+          <button class="btn btn-gold" onclick="openTrophyModal()">🏆 Trophy Case</button>
+          <button class="btn" onclick="openYesterdayModal()">📅 Yesterday's Recap</button>
+        </div>
       </div>
       <div class="showdown-grid" id="leaderboardGrid"></div>
+      <div class="week-banner" id="weekBanner"></div>
     </section>
 
     <!-- Daily General History Quiz -->
@@ -705,22 +816,31 @@
       </div>
       <div class="fact-text" id="factText"></div>
       <div class="fact-actions">
-        <button class="btn btn-gold" onclick="nextRandomFact()">🔄 New Random Fact</button>
+        <div class="fact-actions-left">
+          <button class="btn btn-gold" onclick="nextRandomFact()">🔄 New Random Fact</button>
+          <a class="btn" id="factWikiLink" href="#" target="_blank" rel="noopener">Tell me more →</a>
+        </div>
         <button class="save-btn" id="factSaveBtn" onclick="toggleSaveCurrentFact()">☆ Save to Talk About Later</button>
       </div>
     </section>
 
-    <!-- Today in History (Wikimedia Live API) -->
+    <!-- Today in History (Wikimedia Live API: Events + Notable Births) -->
     <section class="card" aria-labelledby="onThisDayTitle">
       <div class="card-header">
         <div>
           <div class="card-kicker">Live from Wikimedia</div>
           <h2 class="card-title" id="onThisDayTitle">Today in History</h2>
         </div>
-        <button class="btn" onclick="loadOnThisDay()">↻ Refresh</button>
+        <div class="header-btn-row">
+          <div class="tab-bar" role="tablist" aria-label="Today in History Tabs">
+            <button class="tab-btn active" id="tabEvents" onclick="switchOtdTab('events')">Events</button>
+            <button class="tab-btn" id="tabBirths" onclick="switchOtdTab('births')">Notable Births</button>
+          </div>
+          <button class="btn" onclick="loadOnThisDay()">↻ Refresh</button>
+        </div>
       </div>
       <div class="history-list" id="onThisDayList">
-        <div class="empty-state">Loading today's historical events...</div>
+        <div class="empty-state">Loading today's historical highlights...</div>
       </div>
     </section>
   </main>
@@ -733,6 +853,17 @@
         <button class="icon-btn" onclick="closeModal('savedModal')">Close</button>
       </div>
       <div class="modal-body" id="savedModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Trophy Case Modal -->
+  <div class="modal-backdrop" id="trophyModal" onclick="closeModalOnBackdrop(event, 'trophyModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="serif">🏆 Weekly Trophy Case</h3>
+        <button class="icon-btn" onclick="closeModal('trophyModal')">Close</button>
+      </div>
+      <div class="modal-body" id="trophyModalBody"></div>
     </div>
   </div>
 
@@ -752,6 +883,27 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
   <script>
+    // Inject inline Web App Manifest for Android / desktop Add to Home Screen
+    (function setupManifest() {
+      const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%231b2a4a'/%3E%3Ccircle cx='96' cy='96' r='76' fill='none' stroke='%23b88a32' stroke-width='6'/%3E%3Ctext x='96' y='120' font-size='88' text-anchor='middle'%3E%F0%9F%8F%9B%EF%B8%8F%3C/text%3E%3C/svg%3E";
+      const manifest = {
+        name: "Boppa Knows History",
+        short_name: "Boppa History",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#f6f1e7",
+        theme_color: "#1b2a4a",
+        icons: [
+          { src: iconSvg, sizes: "192x192", type: "image/svg+xml" },
+          { src: iconSvg, sizes: "512x512", type: "image/svg+xml" }
+        ]
+      };
+      const link = document.getElementById("pwaManifest");
+      if (link) {
+        link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+      }
+    })();
+
     // =========================================================================
     // 1. FIREBASE CONFIGURATION
     // =========================================================================
@@ -782,7 +934,7 @@
     const QUESTIONS_DOC = "daily_questions";
 
     // =========================================================================
-    // 2. OFFLINE FALLBACK QUESTIONS (General History only, no sports overload)
+    // 2. OFFLINE FALLBACK QUESTIONS (General History only)
     // =========================================================================
     const FALLBACK_QUESTIONS = [
       { id: "fb1", category: "U.S. History", q: "Which U.S. President issued the Emancipation Proclamation in 1863?", options: ["Ulysses S. Grant", "Abraham Lincoln", "Andrew Johnson", "James Buchanan"], answer: 1, exp: "Abraham Lincoln signed the Emancipation Proclamation on January 1, 1863." },
@@ -800,50 +952,76 @@
     ];
 
     // =========================================================================
-    // 3. RANDOM AMERICAN HISTORY FACTS BANK
+    // 3. RANDOM AMERICAN HISTORY FACTS BANK (With Wikipedia "Tell me more" links)
     // =========================================================================
     const US_FACTS = [
-      { category: "Presidential", text: "Abraham Lincoln is the only U.S. President to hold a patent—for a device designed to lift steamboats over shallow shoals and sandbars." },
-      { category: "Early America", text: "The U.S. Constitution doesn't actually specify how many Supreme Court justices there should be; the number has ranged from 6 to 10 before settling at 9 in 1869." },
-      { category: "Innovation", text: "When the Erie Canal opened in 1825, it cut the cost of shipping freight between the Great Lakes and New York City by roughly 90% and turned NYC into America's premier port." },
-      { category: "Colonial Era", text: "Harvard University was founded in 1636—more than 50 years before calculus was published and 140 years before the Declaration of Independence." },
-      { category: "Presidential", text: "George Washington spent nearly 6% of his presidential salary on alcohol—mostly Madeira wine and whiskey—to entertain visiting diplomats and dignitaries." },
-      { category: "Geography", text: "The Liberty Bell was rung on July 8, 1776, not July 4, for the first public reading of the Declaration of Independence. Its famous crack grew much later, in the 1840s." },
-      { category: "Space Race", text: "The Apollo 11 guidance computer had less processing power and memory than a modern pocket calculator—yet it landed humans on the Moon and brought them home safely." },
-      { category: "Civil War", text: "During the Civil War, the U.S. issued paper money called 'greenbacks' for the first time since the Revolutionary War to help finance the Union effort." },
-      { category: "American West", text: "The Pony Express only operated for 18 months (April 1860 to October 1861) before the transcontinental telegraph put it out of business." },
-      { category: "Women's History", text: "In 1916, Jeannette Rankin of Montana became the first woman elected to the U.S. Congress—four years before the 19th Amendment gave women nationwide the right to vote." },
-      { category: "Presidential", text: "Andrew Jackson's pet parrot, Poll, reportedly had to be removed from Jackson's funeral in 1845 because it wouldn't stop swearing." },
-      { category: "Midwest", text: "Before Milwaukee and Chicago boomed, Wisconsin's state capital was briefly Belmont—for just 46 days in 1836—before moving to Madison." },
-      { category: "Culture", text: "The 'Star-Spangled Banner' wasn't adopted as the official U.S. national anthem until 1931—117 years after Francis Scott Key wrote the poem in 1814." },
-      { category: "Aviation", text: "The Wright brothers' very first powered flight at Kitty Hawk lasted only 12 seconds and covered 120 feet—shorter than the wingspan of a modern Boeing 747." },
-      { category: "Sports History", text: "When the Green Bay Packers faced bankruptcy in 1923, local fans and businessmen sold stock at $5 a share, making them the only publicly owned major pro sports franchise in the U.S." },
-      { category: "National Parks", text: "Yellowstone became the world's first national park in 1872, signed into law by President Ulysses S. Grant—44 years before the National Park Service was even created." },
-      { category: "Architecture", text: "The Statue of Liberty's full official name is 'Liberty Enlightening the World.' It arrived in New York Harbor in 1885 packed in 350 individual pieces inside 214 crates." },
-      { category: "Presidential", text: "Teddy Roosevelt's White House was practically a zoo—his children kept a badger named Josiah, a blue macaw, guinea pigs, a pony, and a small bear." }
+      { category: "Presidential", text: "Abraham Lincoln is the only U.S. President to hold a patent—for a device designed to lift steamboats over shallow shoals and sandbars.", wiki: "https://en.wikipedia.org/wiki/Abraham_Lincoln%27s_patent" },
+      { category: "Early America", text: "The U.S. Constitution doesn't actually specify how many Supreme Court justices there should be; the number has ranged from 6 to 10 before settling at 9 in 1869.", wiki: "https://en.wikipedia.org/wiki/Supreme_Court_of_the_United_States#Size_of_the_court" },
+      { category: "Innovation", text: "When the Erie Canal opened in 1825, it cut the cost of shipping freight between the Great Lakes and New York City by roughly 90% and turned NYC into America's premier port.", wiki: "https://en.wikipedia.org/wiki/Erie_Canal" },
+      { category: "Colonial Era", text: "Harvard University was founded in 1636—more than 50 years before calculus was published and 140 years before the Declaration of Independence.", wiki: "https://en.wikipedia.org/wiki/Harvard_University" },
+      { category: "Presidential", text: "George Washington spent nearly 6% of his presidential salary on alcohol—mostly Madeira wine and whiskey—to entertain visiting diplomats and dignitaries.", wiki: "https://en.wikipedia.org/wiki/George_Washington" },
+      { category: "Geography", text: "The Liberty Bell was rung on July 8, 1776, not July 4, for the first public reading of the Declaration of Independence. Its famous crack grew much later, in the 1840s.", wiki: "https://en.wikipedia.org/wiki/Liberty_Bell" },
+      { category: "Space Race", text: "The Apollo 11 guidance computer had less processing power and memory than a modern pocket calculator—yet it landed humans on the Moon and brought them home safely.", wiki: "https://en.wikipedia.org/wiki/Apollo_Guidance_Computer" },
+      { category: "Civil War", text: "During the Civil War, the U.S. issued paper money called 'greenbacks' for the first time since the Revolutionary War to help finance the Union effort.", wiki: "https://en.wikipedia.org/wiki/Greenback_(1860s_money)" },
+      { category: "American West", text: "The Pony Express only operated for 18 months (April 1860 to October 1861) before the transcontinental telegraph put it out of business.", wiki: "https://en.wikipedia.org/wiki/Pony_Express" },
+      { category: "Women's History", text: "In 1916, Jeannette Rankin of Montana became the first woman elected to the U.S. Congress—four years before the 19th Amendment gave women nationwide the right to vote.", wiki: "https://en.wikipedia.org/wiki/Jeannette_Rankin" },
+      { category: "Presidential", text: "Andrew Jackson's pet parrot, Poll, reportedly had to be removed from Jackson's funeral in 1845 because it wouldn't stop swearing.", wiki: "https://en.wikipedia.org/wiki/Andrew_Jackson" },
+      { category: "Midwest", text: "Before Milwaukee and Chicago boomed, Wisconsin's state capital was briefly Belmont—for just 46 days in 1836—before moving to Madison.", wiki: "https://en.wikipedia.org/wiki/First_Capitol_Historic_Site" },
+      { category: "Culture", text: "The 'Star-Spangled Banner' wasn't adopted as the official U.S. national anthem until 1931—117 years after Francis Scott Key wrote the poem in 1814.", wiki: "https://en.wikipedia.org/wiki/The_Star-Spangled_Banner" },
+      { category: "Aviation", text: "The Wright brothers' very first powered flight at Kitty Hawk lasted only 12 seconds and covered 120 feet—shorter than the wingspan of a modern Boeing 747.", wiki: "https://en.wikipedia.org/wiki/Wright_brothers" },
+      { category: "Sports History", text: "When the Green Bay Packers faced bankruptcy in 1923, local fans and businessmen sold stock at $5 a share, making them the only publicly owned major pro sports franchise in the U.S.", wiki: "https://en.wikipedia.org/wiki/Green_Bay_Packers,_Inc." },
+      { category: "National Parks", text: "Yellowstone became the world's first national park in 1872, signed into law by President Ulysses S. Grant—44 years before the National Park Service was even created.", wiki: "https://en.wikipedia.org/wiki/Yellowstone_National_Park" },
+      { category: "Architecture", text: "The Statue of Liberty's full official name is 'Liberty Enlightening the World.' It arrived in New York Harbor in 1885 packed in 350 individual pieces inside 214 crates.", wiki: "https://en.wikipedia.org/wiki/Statue_of_Liberty" },
+      { category: "Presidential", text: "Teddy Roosevelt's White House was practically a zoo—his children kept a badger named Josiah, a blue macaw, guinea pigs, a pony, and a small bear.", wiki: "https://en.wikipedia.org/wiki/Theodore_Roosevelt" }
     ];
 
     // =========================================================================
-    // 4. APP STATE & HELPERS
+    // 4. APP STATE & DATE HELPERS
     // =========================================================================
     let currentPlayer = localStorage.getItem("bkh_player") || "Boppa";
     if (!PLAYERS.includes(currentPlayer)) currentPlayer = "Boppa";
 
     let textScale = parseFloat(localStorage.getItem("bkh_scale") || "1");
-    let quizHistory = {};      // { "YYYY-MM-DD": { Boppa: {...}, Grandma: {...}, Matt: {...} } }
-    let dailyQuestions = {};   // { "YYYY-MM-DD": [ { id, category, q, options, answer, exp } ] }
-    let savedFacts = [];       // [ { id, type, title, text, savedBy, savedAt } ]
+    let quizHistory = {};
+    let dailyQuestions = {};
+    let savedFacts = [];
     let currentFactIdx = 0;
     let onThisDayEvents = [];
+    let onThisDayBirths = [];
+    let currentOtdTab = "events";
     let isFetchingTodayQuestions = false;
 
     function getDateKey(offsetDays = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
+      return toDateKey(d);
+    }
+
+    function toDateKey(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
       return `${y}-${m}-${day}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    // Returns the Sunday dateKey for the week containing dateKey
+    function getWeekStartKey(dateKey) {
+      const d = parseDateKey(dateKey);
+      d.setDate(d.getDate() - d.getDay());
+      return toDateKey(d);
+    }
+
+    function formatWeekRange(weekStartKey) {
+      const start = parseDateKey(weekStartKey);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      const opts = { month: "short", day: "numeric" };
+      return `${start.toLocaleDateString("en-US", opts)} – ${end.toLocaleDateString("en-US", { ...opts, year: "numeric" })}`;
     }
 
     function formatDisplayDate(dateObj = new Date()) {
@@ -889,7 +1067,7 @@
     }
 
     // =========================================================================
-    // 5. THE TRIVIA API + FIREBASE CACHING (So all 3 get the SAME 3 questions)
+    // 5. THE TRIVIA API + FIREBASE CACHING
     // =========================================================================
     function getFallbackForDate(dateKey) {
       let seed = 0;
@@ -917,7 +1095,6 @@
       if (sourceTag) sourceTag.textContent = "Fetching from The Trivia API...";
 
       try {
-        // First double-check Firestore directly so we don't overwrite another player's fetch
         if (db) {
           const snap = await db.collection(COLLECTION).doc(QUESTIONS_DOC).get();
           const existingDays = snap.exists ? (snap.data().days || {}) : {};
@@ -930,7 +1107,6 @@
           }
         }
 
-        // Fetch fresh general history questions from The Trivia API (no API key needed)
         const apiUrl = "https://the-trivia-api.com/v2/questions?categories=history&limit=3&difficulties=easy,medium&region=US";
         const res = await fetch(apiUrl);
         if (!res.ok) throw new Error("Trivia API request failed");
@@ -954,7 +1130,6 @@
         dailyQuestions[dateKey] = formatted;
         localStorage.setItem("bkh_questions_cache", JSON.stringify(dailyQuestions));
 
-        // Save to Firebase so Boppa, Grandma, and Matt all see these exact 3 questions today
         if (db) {
           await db.collection(COLLECTION).doc(QUESTIONS_DOC).set(
             { days: { [dateKey]: formatted } },
@@ -980,7 +1155,6 @@
         return;
       }
 
-      // Listen for daily quiz questions (keeps all 3 players in sync)
       db.collection(COLLECTION).doc(QUESTIONS_DOC).onSnapshot(
         (doc) => {
           if (doc.exists) {
@@ -1000,7 +1174,6 @@
         }
       );
 
-      // Listen for player scores
       db.collection(COLLECTION).doc(SCORES_DOC).onSnapshot(
         (doc) => {
           quizHistory = doc.exists ? (doc.data().days || {}) : {};
@@ -1014,7 +1187,6 @@
         }
       );
 
-      // Listen for saved facts
       db.collection(COLLECTION).doc(SAVED_DOC).onSnapshot(
         (doc) => {
           savedFacts = doc.exists ? (doc.data().items || []) : [];
@@ -1036,7 +1208,6 @@
         quizHistory[dateKey][currentPlayer] = { answers: {}, score: 0, completed: false };
       }
       const playerRec = quizHistory[dateKey][currentPlayer];
-      // Lock in answers: do not allow changing once selected
       if (playerRec.answers[qIndex] !== undefined) return;
 
       playerRec.answers[qIndex] = optionIndex;
@@ -1090,16 +1261,47 @@
     }
 
     // =========================================================================
-    // 7. STATS & RENDERING
+    // 7. STATS, WEEKLY WINNERS & RENDERING
     // =========================================================================
+    function computeWeeklyResults() {
+      const currentWeekStart = getWeekStartKey(getDateKey(0));
+      const weekBuckets = {};
+
+      Object.keys(quizHistory).forEach(dayKey => {
+        const wKey = getWeekStartKey(dayKey);
+        if (!weekBuckets[wKey]) {
+          weekBuckets[wKey] = { Boppa: 0, Grandma: 0, Matt: 0 };
+        }
+        PLAYERS.forEach(p => {
+          const rec = quizHistory[dayKey]?.[p];
+          if (rec) weekBuckets[wKey][p] += rec.score || 0;
+        });
+      });
+
+      const trophies = { Boppa: 0, Grandma: 0, Matt: 0 };
+      const pastWeeks = Object.keys(weekBuckets)
+        .filter(wKey => wKey < currentWeekStart)
+        .sort()
+        .reverse()
+        .map(wKey => {
+          const scores = weekBuckets[wKey];
+          const maxScore = Math.max(...PLAYERS.map(p => scores[p]));
+          const winners = maxScore > 0 ? PLAYERS.filter(p => scores[p] === maxScore) : [];
+          winners.forEach(w => trophies[w]++);
+          return { weekStart: wKey, range: formatWeekRange(wKey), scores, maxScore, winners };
+        });
+
+      const currentWeekScores = weekBuckets[currentWeekStart] || { Boppa: 0, Grandma: 0, Matt: 0 };
+      return { currentWeekStart, currentWeekScores, pastWeeks, trophies };
+    }
+
     function computePlayerStats(player) {
       let totalCorrect = 0;
       let totalAnswered = 0;
       let perfectDays = 0;
       let streak = 0;
 
-      const sortedDays = Object.keys(quizHistory).sort();
-      sortedDays.forEach(day => {
+      Object.keys(quizHistory).sort().forEach(day => {
         const rec = quizHistory[day]?.[player];
         if (rec) {
           totalCorrect += rec.score || 0;
@@ -1114,7 +1316,7 @@
         d.setDate(d.getDate() - 1);
       }
       for (let i = 0; i < 365; i++) {
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const key = toDateKey(d);
         if (quizHistory[key]?.[player]?.completed) {
           streak++;
           d.setDate(d.getDate() - 1);
@@ -1130,12 +1332,14 @@
       const todayKey = getDateKey(0);
       const statsMap = {};
       PLAYERS.forEach(p => statsMap[p] = computePlayerStats(p));
-      const maxPoints = Math.max(...PLAYERS.map(p => statsMap[p].totalCorrect));
+      const weekly = computeWeeklyResults();
+      const maxWeekPts = Math.max(...PLAYERS.map(p => weekly.currentWeekScores[p]));
 
       const grid = document.getElementById("leaderboardGrid");
       grid.innerHTML = PLAYERS.map(p => {
         const rec = quizHistory[todayKey]?.[p];
         const s = statsMap[p];
+        const wkPts = weekly.currentWeekScores[p];
         const ansCount = rec ? Object.keys(rec.answers || {}).length : 0;
         const scoreText = rec && ansCount > 0 ? `${rec.score} / 3` : "—";
         const statusText = rec?.completed
@@ -1143,10 +1347,10 @@
           : ansCount > 0
             ? `In progress (${ansCount}/3)`
             : `⏳ Waiting on ${p}`;
-        const isLeader = maxPoints > 0 && s.totalCorrect === maxPoints;
+        const isWeekLeader = maxWeekPts > 0 && wkPts === maxWeekPts;
         const classes = [
           "player-stat-card",
-          isLeader ? "leading" : "",
+          isWeekLeader ? "leading" : "",
           currentPlayer === p ? "active-player" : ""
         ].join(" ");
 
@@ -1154,18 +1358,31 @@
           <div class="${classes}">
             <div class="stat-name">
               <span>${PLAYER_EMOJI[p]} ${p}</span>
-              ${isLeader ? '<span class="tag">👑 Leader</span>' : ''}
+              ${isWeekLeader ? '<span class="tag">👑 Week Leader</span>' : ''}
             </div>
             <div class="today-score">${scoreText}</div>
             <div class="today-status">${statusText}</div>
             <div class="mini-stats">
-              <span><strong>${s.totalCorrect}</strong> pts</span>
+              <span><strong>${wkPts}</strong> this wk</span>
+              <span><strong>${s.totalCorrect}</strong> all-time</span>
               <span><strong>${s.streak}</strong> streak</span>
-              <span><strong>${s.perfectDays}</strong> perfect</span>
+              <span><strong>${weekly.trophies[p]}</strong> 🏆</span>
             </div>
           </div>
         `;
       }).join("");
+
+      const banner = document.getElementById("weekBanner");
+      const weekLeaders = maxWeekPts > 0 ? PLAYERS.filter(p => weekly.currentWeekScores[p] === maxWeekPts) : [];
+      const leaderMsg = weekLeaders.length === 1
+        ? `<strong>${PLAYER_EMOJI[weekLeaders[0]]} ${weekLeaders[0]}</strong> leads this week with ${maxWeekPts} pts`
+        : weekLeaders.length > 1
+          ? `<strong>Tied for the week:</strong> ${weekLeaders.join(" & ")} (${maxWeekPts} pts)`
+          : "Play today's quiz to take the lead this week!";
+      banner.innerHTML = `
+        <span>📅 This Week (${formatWeekRange(weekly.currentWeekStart)})</span>
+        <span>${leaderMsg}</span>
+      `;
     }
 
     function renderQuiz() {
@@ -1244,6 +1461,10 @@
       const f = US_FACTS[currentFactIdx];
       document.getElementById("factCategory").textContent = f.category;
       document.getElementById("factText").textContent = f.text;
+      const wikiLink = document.getElementById("factWikiLink");
+      if (wikiLink) {
+        wikiLink.href = f.wiki || `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(f.category)}`;
+      }
       renderSavedUI();
     }
 
@@ -1284,7 +1505,7 @@
 
       const body = document.getElementById("savedModalBody");
       if (!savedFacts.length) {
-        body.innerHTML = '<div class="empty-state">No saved facts yet. Tap ☆ Save on any fact or Today in History event to talk about it later!</div>';
+        body.innerHTML = '<div class="empty-state">No saved facts yet. Tap ☆ Save on any fact, event, or notable birthday to talk about it later!</div>';
       } else {
         body.innerHTML = savedFacts.map(item => `
           <div class="saved-item">
@@ -1299,55 +1520,81 @@
     }
 
     // =========================================================================
-    // 8. WIKIMEDIA "ON THIS DAY" LIVE API
+    // 8. WIKIMEDIA "ON THIS DAY" LIVE API (Events + Notable Births)
     // =========================================================================
+    function switchOtdTab(tab) {
+      currentOtdTab = tab;
+      document.getElementById("tabEvents").classList.toggle("active", tab === "events");
+      document.getElementById("tabBirths").classList.toggle("active", tab === "births");
+      renderOnThisDay();
+    }
+
     async function loadOnThisDay() {
       const list = document.getElementById("onThisDayList");
-      list.innerHTML = '<div class="empty-state">Loading today\'s historical events from Wikimedia...</div>';
+      list.innerHTML = '<div class="empty-state">Loading today\'s highlights from Wikimedia...</div>';
 
       const now = new Date();
       const mm = String(now.getMonth() + 1).padStart(2, "0");
       const dd = String(now.getDate()).padStart(2, "0");
-      const url = `https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/selected/${mm}/${dd}`;
+      const eventsUrl = `https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/selected/${mm}/${dd}`;
+      const birthsUrl = `https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/births/${mm}/${dd}`;
 
       try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Wikimedia fetch failed");
-        const data = await res.json();
-        const events = data.selected || data.events || [];
+        const [evRes, biRes] = await Promise.all([fetch(eventsUrl), fetch(birthsUrl)]);
+        if (!evRes.ok) throw new Error("Wikimedia events fetch failed");
 
+        const evData = await evRes.json();
+        const events = evData.selected || evData.events || [];
         const usKeywords = /united states|american|u\.s\.|president|congress|nasa|apollo|washington|new york|california/i;
-        const prioritized = [
+        const prioritizedEv = [
           ...events.filter(e => usKeywords.test(e.text)),
           ...events.filter(e => !usKeywords.test(e.text))
         ];
 
-        onThisDayEvents = prioritized.slice(0, 6).map((e, i) => ({
-          id: `otd_${mm}_${dd}_${e.year}_${i}`,
+        onThisDayEvents = prioritizedEv.slice(0, 6).map((e, i) => ({
+          id: `otd_ev_${mm}_${dd}_${e.year}_${i}`,
           year: e.year,
           text: e.text,
-          link: e.pages?.[0]?.content_urls?.desktop?.page || ""
+          link: e.pages?.[0]?.content_urls?.desktop?.page || "",
+          label: `On This Day · ${e.year}`
         }));
+
+        if (biRes.ok) {
+          const biData = await biRes.json();
+          const births = biData.births || [];
+          const prioritizedBi = [
+            ...births.filter(b => usKeywords.test(b.text)),
+            ...births.filter(b => !usKeywords.test(b.text))
+          ];
+          onThisDayBirths = prioritizedBi.slice(0, 6).map((b, i) => ({
+            id: `otd_bi_${mm}_${dd}_${b.year}_${i}`,
+            year: b.year,
+            text: b.text,
+            link: b.pages?.[0]?.content_urls?.desktop?.page || "",
+            label: `Born Today · ${b.year}`
+          }));
+        }
 
         renderOnThisDay();
       } catch (err) {
         console.error(err);
-        list.innerHTML = '<div class="empty-state">Could not load live Wikimedia events right now. Please try Refresh in a moment.</div>';
+        list.innerHTML = '<div class="empty-state">Could not load live Wikimedia highlights right now. Please try Refresh in a moment.</div>';
       }
     }
 
     function renderOnThisDay() {
       const list = document.getElementById("onThisDayList");
-      if (!onThisDayEvents.length) {
-        list.innerHTML = '<div class="empty-state">No events found for today.</div>';
+      const items = currentOtdTab === "births" ? onThisDayBirths : onThisDayEvents;
+      if (!items.length) {
+        list.innerHTML = `<div class="empty-state">No ${currentOtdTab === "births" ? "notable births" : "events"} loaded yet.</div>`;
         return;
       }
 
-      list.innerHTML = onThisDayEvents.map(ev => {
+      list.innerHTML = items.map(ev => {
         const isSaved = savedFacts.some(s => s.id === ev.id);
         const payload = JSON.stringify({
           id: ev.id,
-          type: `On This Day · ${ev.year}`,
+          type: ev.label,
           title: String(ev.year),
           text: `${ev.year}: ${ev.text}`
         }).replace(/'/g, "&apos;");
@@ -1357,7 +1604,7 @@
             <div class="history-year">${ev.year}</div>
             <div class="history-body">
               <div class="history-text">${ev.text}</div>
-              ${ev.link ? `<a class="history-link" href="${ev.link}" target="_blank" rel="noopener">Read more on Wikipedia →</a>` : ""}
+              ${ev.link ? `<a class="history-link" href="${ev.link}" target="_blank" rel="noopener">Tell me more on Wikipedia →</a>` : ""}
             </div>
             <button class="save-btn ${isSaved ? "saved" : ""}" data-otd-id="${ev.id}" onclick='toggleSavedFact(${payload})'>
               ${isSaved ? "★ Saved" : "☆ Save"}
@@ -1368,11 +1615,48 @@
     }
 
     // =========================================================================
-    // 9. MODALS
+    // 9. MODALS (Saved Facts, Trophy Case, Yesterday's Recap)
     // =========================================================================
     function openSavedModal() {
       renderSavedUI();
       document.getElementById("savedModal").classList.add("open");
+    }
+
+    function openTrophyModal() {
+      const { pastWeeks, trophies } = computeWeeklyResults();
+      const body = document.getElementById("trophyModalBody");
+
+      const summaryHtml = `
+        <div class="trophy-summary">
+          ${PLAYERS.map(p => `
+            <div class="trophy-pill">
+              <div class="count">${trophies[p]} 🏆</div>
+              <div class="label">${PLAYER_EMOJI[p]} ${p}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      if (!pastWeeks.length) {
+        body.innerHTML = summaryHtml + '<div class="empty-state">No completed weeks yet! Whoever leads at the end of Sunday–Saturday takes home the first weekly trophy.</div>';
+      } else {
+        body.innerHTML = summaryHtml + pastWeeks.map(w => {
+          const winnerLine = w.winners.length
+            ? `🏆 Winner${w.winners.length > 1 ? "s (Tie)" : ""}: <strong>${w.winners.map(p => `${PLAYER_EMOJI[p]} ${p}`).join(" & ")}</strong> (${w.maxScore} pts)`
+            : "No scores recorded";
+          return `
+            <div class="saved-item">
+              <div class="saved-meta"><strong>Week of ${w.range}</strong></div>
+              <div style="margin-bottom:6px;color:var(--navy);">${winnerLine}</div>
+              <div style="font-size:0.86rem;color:var(--muted);">
+                ${PLAYERS.map(p => `${p}: ${w.scores[p]} pts`).join("  ·  ")}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("trophyModal").classList.add("open");
     }
 
     function openYesterdayModal() {
