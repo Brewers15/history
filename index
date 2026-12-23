@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boppa Knows History</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --surface: #fffdf8;
+      --surface-alt: #efe8d8;
+      --navy: #1b2a4a;
+      --navy-light: #2b416e;
+      --gold: #b88a32;
+      --gold-soft: #f3e6c8;
+      --text: #1f242c;
+      --muted: #5c6370;
+      --border: #dfd6c3;
+      --green: #1e6b45;
+      --green-bg: #e7f4ed;
+      --red: #9b2c2c;
+      --red-bg: #fbeaea;
+      --font-scale: 1;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(27, 42, 74, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(184, 138, 50, 0.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text);
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, #24375f 100%);
+      color: #fffdf8;
+      border-bottom: 4px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(184, 138, 50, 0.22);
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
+      line-height: 1.1;
+      letter-spacing: 0.2px;
+    }
+
+    .brand .subtitle {
+      font-size: 0.78rem;
+      color: #d8c8a4;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .player-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .player-btn {
+      border: none;
+      background: transparent;
+      color: #e6dfd0;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .player-btn.active {
+      background: var(--gold);
+      color: #141c2f;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fffdf8;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease;
+    }
+
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .badge-count {
+      background: var(--gold);
+      color: #141c2f;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 960px;
+      margin: 22px auto 0;
+      padding: 0 18px;
+      display: grid;
+      gap: 22px;
+    }
+
+    .sync-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #999;
+    }
+    .dot.live { background: #1f9d55; }
+    .dot.err { background: #c53030; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-kicker {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+
+    .card-title {
+      font-size: 1.45rem;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    /* Showdown & Leaderboard */
+    .showdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 4px;
+    }
+
+    .player-stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+    }
+
+    .player-stat-card.leading {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #fbf4e4 0%, #f6efe0 100%);
+    }
+
+    .player-stat-card.active-player {
+      box-shadow: inset 0 0 0 2px var(--navy);
+    }
+
+    .stat-name {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .today-score {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .today-status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+      margin-bottom: 12px;
+    }
+
+    .mini-stats {
+      display: flex;
+      gap: 14px;
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      color: var(--text);
+    }
+
+    .mini-stats span strong {
+      color: var(--navy);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border-radius: 10px;
+      padding: 9px 15px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-alt); }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fffdf8;
+      border-color: var(--navy);
+    }
+
+    .btn-primary:hover { background: var(--navy-light); }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #141c2f;
+      border-color: var(--gold);
+    }
+
+    .btn-gold:hover { filter: brightness(0.95); }
+
+    /* Quiz */
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      background: var(--gold-soft);
+      color: #6b4e16;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .tag-api {
+      background: #e3ecf7;
+      color: #1e4273;
+    }
+
+    .question-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .question-box:last-child { margin-bottom: 0; }
+
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin: 8px 0 14px;
+    }
+
+    .options {
+      display: grid;
+      gap: 9px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--navy);
+      background: #f9f6ee;
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    .option-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface-alt);
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #13472d;
+      font-weight: 600;
+    }
+    .option-btn.correct .option-letter {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #6b1d1d;
+    }
+    .option-btn.wrong .option-letter {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .explanation {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-left: 4px solid var(--gold);
+      background: var(--surface);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .quiz-banner {
+      background: var(--navy);
+      color: #fffdf8;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Random Fact */
+    .fact-card {
+      background: linear-gradient(135deg, #fffdf8 0%, #f8f1e1 100%);
+      border-left: 5px solid var(--gold);
+    }
+
+    .fact-text {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      line-height: 1.5;
+      color: var(--navy);
+      margin: 10px 0 16px;
+    }
+
+    .fact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Star / Heart Save Button */
+    .save-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .save-btn:hover { border-color: var(--gold); color: var(--navy); }
+    .save-btn.saved {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #70500f;
+    }
+
+    /* Today in History */
+    .history-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .history-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .history-year {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--navy);
+      min-width: 58px;
+    }
+
+    .history-body { flex: 1; }
+    .history-text { font-size: 0.96rem; color: var(--text); }
+    .history-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy-light);
+      text-decoration: none;
+    }
+    .history-link:hover { text-decoration: underline; }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: var(--navy);
+      color: #fffdf8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      font-style: italic;
+    }
+
+    .saved-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .saved-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--red);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .history-item { flex-direction: column; gap: 8px; }
+      .header-inner { padding: 12px 14px; }
+      .card { padding: 16px; }
+      .player-btn { padding: 6px 11px; font-size: 0.84rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🏛️</div>
+        <div>
+          <h1>Boppa Knows History</h1>
+          <div class="subtitle" id="headerDate">Loading date...</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="player-toggle" role="group" aria-label="Select Player">
+          <button class="player-btn" id="btnBoppa" onclick="switchPlayer('Boppa')">Boppa</button>
+          <button class="player-btn" id="btnGrandma" onclick="switchPlayer('Grandma')">Grandma</button>
+          <button class="player-btn" id="btnMatt" onclick="switchPlayer('Matt')">Matt</button>
+        </div>
+        <button class="icon-btn" onclick="openSavedModal()" title="Saved Facts to Talk About">
+          ⭐ Saved <span class="badge-count" id="savedCount">0</span>
+        </button>
+        <button class="icon-btn" onclick="adjustText(-0.1)" title="Decrease text size">A-</button>
+        <button class="icon-btn" onclick="adjustText(0.1)" title="Increase text size">A+</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="sync-bar">
+      <div class="sync-pill">
+        <span class="dot" id="syncDot"></span>
+        <span id="syncText">Connecting to Firebase...</span>
+      </div>
+      <div>Playing as <strong id="activePlayerLabel">Boppa</strong></div>
+    </div>
+
+    <!-- Leaderboard & Daily Showdown -->
+    <section class="card" aria-labelledby="leaderboardTitle">
+      <div class="card-header">
+        <div>
+          <div class="card-kicker">Family Standings</div>
+          <h2 class="card-title" id="leaderboardTitle">Daily Showdown &amp; Leaderboard</h2>
+        </div>
+        <button class="btn" onclick="openYesterdayModal()">📅 Yesterday's Recap</button>
+      </div>
+      <div class="showdown-grid" id="leaderboardGrid"></div>
+    </section>
+
+    <!-- Daily General History Quiz -->
+    <section class="card" aria-labelledby="quizTitle">
+      <div class="card-header">
+        <div>
+          <div class="card-kicker">Daily General History Quiz</div>
+          <h2 class="card-title" id="quizTitle">Today's 3 Questions</h2>
+        </div>
+        <div class="tag" id="quizStatusTag">0 / 3 Answered</div>
+      </div>
+      <div class="quiz-meta">
+        <span>Same 3 fresh history questions for Boppa, Grandma &amp; Matt. Pulled live from The Trivia API &amp; synced via Firebase.</span>
+        <span class="tag tag-api" id="quizSourceTag">Loading...</span>
+      </div>
+      <div id="quizContainer">
+        <div class="empty-state">Loading today's history quiz...</div>
+      </div>
+      <div id="quizSummary"></div>
+    </section>
+
+    <!-- Random American History Fact -->
+    <section class="card fact-card" aria-labelledby="factTitle">
+      <div class="card-header" style="border-bottom-color: rgba(184,138,50,0.3);">
+        <div>
+          <div class="card-kicker">American History Spotlight</div>
+          <h2 class="card-title" id="factTitle">Random U.S. History Fact</h2>
+        </div>
+        <span class="tag" id="factCategory">American History</span>
+      </div>
+      <div class="fact-text" id="factText"></div>
+      <div class="fact-actions">
+        <button class="btn btn-gold" onclick="nextRandomFact()">🔄 New Random Fact</button>
+        <button class="save-btn" id="factSaveBtn" onclick="toggleSaveCurrentFact()">☆ Save to Talk About Later</button>
+      </div>
+    </section>
+
+    <!-- Today in History (Wikimedia Live API) -->
+    <section class="card" aria-labelledby="onThisDayTitle">
+      <div class="card-header">
+        <div>
+          <div class="card-kicker">Live from Wikimedia</div>
+          <h2 class="card-title" id="onThisDayTitle">Today in History</h2>
+        </div>
+        <button class="btn" onclick="loadOnThisDay()">↻ Refresh</button>
+      </div>
+      <div class="history-list" id="onThisDayList">
+        <div class="empty-state">Loading today's historical events...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Saved Facts Modal -->
+  <div class="modal-backdrop" id="savedModal" onclick="closeModalOnBackdrop(event, 'savedModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="serif">⭐ Saved Facts &amp; Events</h3>
+        <button class="icon-btn" onclick="closeModal('savedModal')">Close</button>
+      </div>
+      <div class="modal-body" id="savedModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Yesterday's Recap Modal -->
+  <div class="modal-backdrop" id="yesterdayModal" onclick="closeModalOnBackdrop(event, 'yesterdayModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="serif">📅 Yesterday's Quiz Recap</h3>
+        <button class="icon-btn" onclick="closeModal('yesterdayModal')">Close</button>
+      </div>
+      <div class="modal-body" id="yesterdayModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. FIREBASE CONFIGURATION
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDiSwuPS6d6h6xkqZKTNCV30j--eqPwmHc",
+      authDomain: "movie-portal-d0737.firebaseapp.com",
+      projectId: "movie-portal-d0737",
+      storageBucket: "movie-portal-d0737.firebasestorage.app",
+      messagingSenderId: "572039151592",
+      appId: "1:572039151592:web:e05a8f2cbed8a89557ee5d"
+    };
+
+    let db = null;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
+
+    const PLAYERS = ["Boppa", "Grandma", "Matt"];
+    const PLAYER_EMOJI = { Boppa: "👴", Grandma: "👵", Matt: "👨" };
+
+    // Dedicated Firestore collection so other apps on movie-portal are untouched
+    const COLLECTION = "boppa_history";
+    const SCORES_DOC = "quiz_history";
+    const SAVED_DOC = "saved_facts";
+    const QUESTIONS_DOC = "daily_questions";
+
+    // =========================================================================
+    // 2. OFFLINE FALLBACK QUESTIONS (General History only, no sports overload)
+    // =========================================================================
+    const FALLBACK_QUESTIONS = [
+      { id: "fb1", category: "U.S. History", q: "Which U.S. President issued the Emancipation Proclamation in 1863?", options: ["Ulysses S. Grant", "Abraham Lincoln", "Andrew Johnson", "James Buchanan"], answer: 1, exp: "Abraham Lincoln signed the Emancipation Proclamation on January 1, 1863." },
+      { id: "fb2", category: "U.S. History", q: "What was the first permanent English settlement in North America?", options: ["Plymouth", "Roanoke", "Jamestown", "Boston"], answer: 2, exp: "Jamestown, Virginia was founded in 1607." },
+      { id: "fb3", category: "World History", q: "In what year did the Berlin Wall fall?", options: ["1985", "1987", "1989", "1991"], answer: 2, exp: "The Berlin Wall fell on November 9, 1989." },
+      { id: "fb4", category: "Space Race", q: "Who was the first human to walk on the Moon?", options: ["Buzz Aldrin", "John Glenn", "Neil Armstrong", "Michael Collins"], answer: 2, exp: "Neil Armstrong walked on the Moon on July 20, 1969." },
+      { id: "fb5", category: "U.S. History", q: "The Louisiana Purchase of 1803 was bought from which country?", options: ["Spain", "Great Britain", "France", "Mexico"], answer: 2, exp: "Thomas Jefferson's administration bought the territory from France for $15 million." },
+      { id: "fb6", category: "U.S. History", q: "Which amendment to the U.S. Constitution granted women the right to vote?", options: ["15th Amendment", "18th Amendment", "19th Amendment", "21st Amendment"], answer: 2, exp: "Ratified in 1920, the 19th Amendment guaranteed women's suffrage." },
+      { id: "fb7", category: "World History", q: "Who is credited with inventing the movable-type printing press in Europe around 1440?", options: ["Johannes Gutenberg", "Galileo Galilei", "Leonardo da Vinci", "Isaac Newton"], answer: 0, exp: "Gutenberg's press sparked the printing revolution in Europe." },
+      { id: "fb8", category: "U.S. History", q: "Where did the Constitutional Convention meet in 1787?", options: ["New York City", "Philadelphia", "Boston", "Williamsburg"], answer: 1, exp: "Delegates met at Independence Hall in Philadelphia." },
+      { id: "fb9", category: "WWII", q: "What was the codename for the Allied invasion of Normandy on June 6, 1944?", options: ["Operation Market Garden", "Operation Overlord", "Operation Torch", "Operation Barbarossa"], answer: 1, exp: "Operation Overlord launched the D-Day landings." },
+      { id: "fb10", category: "U.S. History", q: "Which battle is widely considered the turning point of the American Civil War in 1863?", options: ["Antietam", "Bull Run", "Gettysburg", "Shiloh"], answer: 2, exp: "The Union victory at Gettysburg in July 1863 ended Lee's invasion of the North." },
+      { id: "fb11", category: "World History", q: "In what year did the RMS Titanic sink?", options: ["1908", "1912", "1915", "1918"], answer: 1, exp: "The Titanic sank on April 15, 1912." },
+      { id: "fb12", category: "U.S. History", q: "What major canal opened in 1914, connecting the Atlantic and Pacific Oceans?", options: ["Suez Canal", "Erie Canal", "Panama Canal", "Welland Canal"], answer: 2, exp: "The Panama Canal opened in August 1914." }
+    ];
+
+    // =========================================================================
+    // 3. RANDOM AMERICAN HISTORY FACTS BANK
+    // =========================================================================
+    const US_FACTS = [
+      { category: "Presidential", text: "Abraham Lincoln is the only U.S. President to hold a patent—for a device designed to lift steamboats over shallow shoals and sandbars." },
+      { category: "Early America", text: "The U.S. Constitution doesn't actually specify how many Supreme Court justices there should be; the number has ranged from 6 to 10 before settling at 9 in 1869." },
+      { category: "Innovation", text: "When the Erie Canal opened in 1825, it cut the cost of shipping freight between the Great Lakes and New York City by roughly 90% and turned NYC into America's premier port." },
+      { category: "Colonial Era", text: "Harvard University was founded in 1636—more than 50 years before calculus was published and 140 years before the Declaration of Independence." },
+      { category: "Presidential", text: "George Washington spent nearly 6% of his presidential salary on alcohol—mostly Madeira wine and whiskey—to entertain visiting diplomats and dignitaries." },
+      { category: "Geography", text: "The Liberty Bell was rung on July 8, 1776, not July 4, for the first public reading of the Declaration of Independence. Its famous crack grew much later, in the 1840s." },
+      { category: "Space Race", text: "The Apollo 11 guidance computer had less processing power and memory than a modern pocket calculator—yet it landed humans on the Moon and brought them home safely." },
+      { category: "Civil War", text: "During the Civil War, the U.S. issued paper money called 'greenbacks' for the first time since the Revolutionary War to help finance the Union effort." },
+      { category: "American West", text: "The Pony Express only operated for 18 months (April 1860 to October 1861) before the transcontinental telegraph put it out of business." },
+      { category: "Women's History", text: "In 1916, Jeannette Rankin of Montana became the first woman elected to the U.S. Congress—four years before the 19th Amendment gave women nationwide the right to vote." },
+      { category: "Presidential", text: "Andrew Jackson's pet parrot, Poll, reportedly had to be removed from Jackson's funeral in 1845 because it wouldn't stop swearing." },
+      { category: "Midwest", text: "Before Milwaukee and Chicago boomed, Wisconsin's state capital was briefly Belmont—for just 46 days in 1836—before moving to Madison." },
+      { category: "Culture", text: "The 'Star-Spangled Banner' wasn't adopted as the official U.S. national anthem until 1931—117 years after Francis Scott Key wrote the poem in 1814." },
+      { category: "Aviation", text: "The Wright brothers' very first powered flight at Kitty Hawk lasted only 12 seconds and covered 120 feet—shorter than the wingspan of a modern Boeing 747." },
+      { category: "Sports History", text: "When the Green Bay Packers faced bankruptcy in 1923, local fans and businessmen sold stock at $5 a share, making them the only publicly owned major pro sports franchise in the U.S." },
+      { category: "National Parks", text: "Yellowstone became the world's first national park in 1872, signed into law by President Ulysses S. Grant—44 years before the National Park Service was even created." },
+      { category: "Architecture", text: "The Statue of Liberty's full official name is 'Liberty Enlightening the World.' It arrived in New York Harbor in 1885 packed in 350 individual pieces inside 214 crates." },
+      { category: "Presidential", text: "Teddy Roosevelt's White House was practically a zoo—his children kept a badger named Josiah, a blue macaw, guinea pigs, a pony, and a small bear." }
+    ];
+
+    // =========================================================================
+    // 4. APP STATE & HELPERS
+    // =========================================================================
+    let currentPlayer = localStorage.getItem("bkh_player") || "Boppa";
+    if (!PLAYERS.includes(currentPlayer)) currentPlayer = "Boppa";
+
+    let textScale = parseFloat(localStorage.getItem("bkh_scale") || "1");
+    let quizHistory = {};      // { "YYYY-MM-DD": { Boppa: {...}, Grandma: {...}, Matt: {...} } }
+    let dailyQuestions = {};   // { "YYYY-MM-DD": [ { id, category, q, options, answer, exp } ] }
+    let savedFacts = [];       // [ { id, type, title, text, savedBy, savedAt } ]
+    let currentFactIdx = 0;
+    let onThisDayEvents = [];
+    let isFetchingTodayQuestions = false;
+
+    function getDateKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(dateObj = new Date()) {
+      return dateObj.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatDifficulty(diff) {
+      if (!diff) return "History";
+      return `History · ${diff.charAt(0).toUpperCase() + diff.slice(1)}`;
+    }
+
+    function setSyncStatus(state, message) {
+      const dot = document.getElementById("syncDot");
+      const txt = document.getElementById("syncText");
+      dot.className = "dot " + (state === "live" ? "live" : state === "err" ? "err" : "");
+      txt.textContent = message;
+    }
+
+    function adjustText(delta) {
+      textScale = Math.min(1.3, Math.max(0.85, +(textScale + delta).toFixed(2)));
+      document.documentElement.style.setProperty("--font-scale", textScale);
+      localStorage.setItem("bkh_scale", String(textScale));
+    }
+
+    function switchPlayer(name) {
+      currentPlayer = name;
+      localStorage.setItem("bkh_player", name);
+      PLAYERS.forEach(p => {
+        const btn = document.getElementById(`btn${p}`);
+        if (btn) btn.classList.toggle("active", p === name);
+      });
+      document.getElementById("activePlayerLabel").textContent = name;
+      renderAll();
+    }
+
+    // =========================================================================
+    // 5. THE TRIVIA API + FIREBASE CACHING (So all 3 get the SAME 3 questions)
+    // =========================================================================
+    function getFallbackForDate(dateKey) {
+      let seed = 0;
+      for (let i = 0; i < dateKey.length; i++) {
+        seed = (seed * 31 + dateKey.charCodeAt(i)) >>> 0;
+      }
+      const indices = FALLBACK_QUESTIONS.map((_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const j = Math.floor((seed / 4294967296) * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      return indices.slice(0, 3).map(idx => FALLBACK_QUESTIONS[idx]);
+    }
+
+    async function ensureTodayQuestions(dateKey) {
+      if (dailyQuestions[dateKey] && dailyQuestions[dateKey].length === 3) {
+        renderQuiz();
+        return;
+      }
+      if (isFetchingTodayQuestions) return;
+      isFetchingTodayQuestions = true;
+
+      const sourceTag = document.getElementById("quizSourceTag");
+      if (sourceTag) sourceTag.textContent = "Fetching from The Trivia API...";
+
+      try {
+        // First double-check Firestore directly so we don't overwrite another player's fetch
+        if (db) {
+          const snap = await db.collection(COLLECTION).doc(QUESTIONS_DOC).get();
+          const existingDays = snap.exists ? (snap.data().days || {}) : {};
+          if (existingDays[dateKey] && existingDays[dateKey].length === 3) {
+            dailyQuestions = existingDays;
+            localStorage.setItem("bkh_questions_cache", JSON.stringify(dailyQuestions));
+            isFetchingTodayQuestions = false;
+            renderQuiz();
+            return;
+          }
+        }
+
+        // Fetch fresh general history questions from The Trivia API (no API key needed)
+        const apiUrl = "https://the-trivia-api.com/v2/questions?categories=history&limit=3&difficulties=easy,medium&region=US";
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error("Trivia API request failed");
+        const rawQs = await res.json();
+
+        const formatted = rawQs.slice(0, 3).map((item, idx) => {
+          const allOptions = shuffleArray([item.correctAnswer, ...item.incorrectAnswers]);
+          const correctIndex = allOptions.indexOf(item.correctAnswer);
+          return {
+            id: item.id || `api_${dateKey}_${idx}`,
+            category: formatDifficulty(item.difficulty),
+            q: item.question.text,
+            options: allOptions,
+            answer: correctIndex,
+            exp: `The correct answer is ${item.correctAnswer}.`
+          };
+        });
+
+        if (formatted.length < 3) throw new Error("Not enough questions returned");
+
+        dailyQuestions[dateKey] = formatted;
+        localStorage.setItem("bkh_questions_cache", JSON.stringify(dailyQuestions));
+
+        // Save to Firebase so Boppa, Grandma, and Matt all see these exact 3 questions today
+        if (db) {
+          await db.collection(COLLECTION).doc(QUESTIONS_DOC).set(
+            { days: { [dateKey]: formatted } },
+            { merge: true }
+          );
+        }
+      } catch (err) {
+        console.warn("Falling back to offline questions:", err);
+        dailyQuestions[dateKey] = getFallbackForDate(dateKey);
+      } finally {
+        isFetchingTodayQuestions = false;
+        renderQuiz();
+      }
+    }
+
+    // =========================================================================
+    // 6. FIREBASE REAL-TIME SYNC
+    // =========================================================================
+    function initFirebaseListeners() {
+      if (!db) {
+        setSyncStatus("err", "Offline mode (local only)");
+        ensureTodayQuestions(getDateKey(0));
+        return;
+      }
+
+      // Listen for daily quiz questions (keeps all 3 players in sync)
+      db.collection(COLLECTION).doc(QUESTIONS_DOC).onSnapshot(
+        (doc) => {
+          if (doc.exists) {
+            dailyQuestions = doc.data().days || {};
+            localStorage.setItem("bkh_questions_cache", JSON.stringify(dailyQuestions));
+          }
+          const todayKey = getDateKey(0);
+          if (!dailyQuestions[todayKey] || dailyQuestions[todayKey].length < 3) {
+            ensureTodayQuestions(todayKey);
+          } else {
+            renderQuiz();
+          }
+        },
+        (err) => {
+          console.error("Firestore questions error:", err);
+          ensureTodayQuestions(getDateKey(0));
+        }
+      );
+
+      // Listen for player scores
+      db.collection(COLLECTION).doc(SCORES_DOC).onSnapshot(
+        (doc) => {
+          quizHistory = doc.exists ? (doc.data().days || {}) : {};
+          localStorage.setItem("bkh_scores_cache", JSON.stringify(quizHistory));
+          setSyncStatus("live", "Synced live with Firebase");
+          renderAll();
+        },
+        (err) => {
+          console.error("Firestore scores error:", err);
+          setSyncStatus("err", "Sync issue — check Firestore rules");
+        }
+      );
+
+      // Listen for saved facts
+      db.collection(COLLECTION).doc(SAVED_DOC).onSnapshot(
+        (doc) => {
+          savedFacts = doc.exists ? (doc.data().items || []) : [];
+          localStorage.setItem("bkh_saved_cache", JSON.stringify(savedFacts));
+          renderSavedUI();
+        },
+        (err) => {
+          console.error("Firestore saved error:", err);
+        }
+      );
+    }
+
+    async function saveQuizAnswer(dateKey, qIndex, optionIndex) {
+      const todayQs = dailyQuestions[dateKey] || [];
+      if (!todayQs.length) return;
+
+      if (!quizHistory[dateKey]) quizHistory[dateKey] = {};
+      if (!quizHistory[dateKey][currentPlayer]) {
+        quizHistory[dateKey][currentPlayer] = { answers: {}, score: 0, completed: false };
+      }
+      const playerRec = quizHistory[dateKey][currentPlayer];
+      // Lock in answers: do not allow changing once selected
+      if (playerRec.answers[qIndex] !== undefined) return;
+
+      playerRec.answers[qIndex] = optionIndex;
+      let score = 0;
+      let answeredCount = 0;
+      todayQs.forEach((q, idx) => {
+        if (playerRec.answers[idx] !== undefined) {
+          answeredCount++;
+          if (playerRec.answers[idx] === q.answer) score++;
+        }
+      });
+      playerRec.score = score;
+      playerRec.completed = answeredCount === todayQs.length;
+      playerRec.updatedAt = new Date().toISOString();
+
+      renderAll();
+
+      if (db) {
+        try {
+          await db.collection(COLLECTION).doc(SCORES_DOC).set(
+            { days: quizHistory },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error("Failed to save answer:", err);
+          setSyncStatus("err", "Could not sync answer");
+        }
+      }
+    }
+
+    async function toggleSavedFact(item) {
+      const idx = savedFacts.findIndex(f => f.id === item.id);
+      if (idx >= 0) {
+        savedFacts.splice(idx, 1);
+      } else {
+        savedFacts.unshift({
+          ...item,
+          savedBy: currentPlayer,
+          savedAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+        });
+      }
+      renderSavedUI();
+
+      if (db) {
+        try {
+          await db.collection(COLLECTION).doc(SAVED_DOC).set({ items: savedFacts });
+        } catch (err) {
+          console.error("Failed to save fact:", err);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. STATS & RENDERING
+    // =========================================================================
+    function computePlayerStats(player) {
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+      let perfectDays = 0;
+      let streak = 0;
+
+      const sortedDays = Object.keys(quizHistory).sort();
+      sortedDays.forEach(day => {
+        const rec = quizHistory[day]?.[player];
+        if (rec) {
+          totalCorrect += rec.score || 0;
+          totalAnswered += Object.keys(rec.answers || {}).length;
+          if (rec.completed && rec.score === 3) perfectDays++;
+        }
+      });
+
+      let d = new Date();
+      let todayRec = quizHistory[getDateKey(0)]?.[player];
+      if (!todayRec || !todayRec.completed) {
+        d.setDate(d.getDate() - 1);
+      }
+      for (let i = 0; i < 365; i++) {
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        if (quizHistory[key]?.[player]?.completed) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+
+      return { totalCorrect, totalAnswered, perfectDays, streak };
+    }
+
+    function renderLeaderboard() {
+      const todayKey = getDateKey(0);
+      const statsMap = {};
+      PLAYERS.forEach(p => statsMap[p] = computePlayerStats(p));
+      const maxPoints = Math.max(...PLAYERS.map(p => statsMap[p].totalCorrect));
+
+      const grid = document.getElementById("leaderboardGrid");
+      grid.innerHTML = PLAYERS.map(p => {
+        const rec = quizHistory[todayKey]?.[p];
+        const s = statsMap[p];
+        const ansCount = rec ? Object.keys(rec.answers || {}).length : 0;
+        const scoreText = rec && ansCount > 0 ? `${rec.score} / 3` : "—";
+        const statusText = rec?.completed
+          ? "✅ Completed today"
+          : ansCount > 0
+            ? `In progress (${ansCount}/3)`
+            : `⏳ Waiting on ${p}`;
+        const isLeader = maxPoints > 0 && s.totalCorrect === maxPoints;
+        const classes = [
+          "player-stat-card",
+          isLeader ? "leading" : "",
+          currentPlayer === p ? "active-player" : ""
+        ].join(" ");
+
+        return `
+          <div class="${classes}">
+            <div class="stat-name">
+              <span>${PLAYER_EMOJI[p]} ${p}</span>
+              ${isLeader ? '<span class="tag">👑 Leader</span>' : ''}
+            </div>
+            <div class="today-score">${scoreText}</div>
+            <div class="today-status">${statusText}</div>
+            <div class="mini-stats">
+              <span><strong>${s.totalCorrect}</strong> pts</span>
+              <span><strong>${s.streak}</strong> streak</span>
+              <span><strong>${s.perfectDays}</strong> perfect</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderQuiz() {
+      const todayKey = getDateKey(0);
+      const qs = dailyQuestions[todayKey] || [];
+      const container = document.getElementById("quizContainer");
+      const sourceTag = document.getElementById("quizSourceTag");
+
+      if (!qs.length) {
+        container.innerHTML = '<div class="empty-state">Loading today\'s history quiz from The Trivia API...</div>';
+        return;
+      }
+
+      const isFallback = qs[0].id?.startsWith("fb");
+      if (sourceTag) {
+        sourceTag.textContent = isFallback ? "Offline Backup" : "Live · The Trivia API";
+      }
+
+      const rec = quizHistory[todayKey]?.[currentPlayer] || { answers: {}, score: 0, completed: false };
+      const answeredCount = Object.keys(rec.answers).length;
+      const letters = ["A", "B", "C", "D"];
+
+      document.getElementById("quizStatusTag").textContent = `${answeredCount} / 3 Answered`;
+
+      container.innerHTML = qs.map((q, qIdx) => {
+        const userAns = rec.answers[qIdx];
+        const isAnswered = userAns !== undefined;
+
+        const optsHtml = q.options.map((opt, oIdx) => {
+          let cls = "option-btn";
+          if (isAnswered) {
+            if (oIdx === q.answer) cls += " correct";
+            else if (oIdx === userAns && userAns !== q.answer) cls += " wrong";
+          }
+          return `
+            <button class="${cls}" ${isAnswered ? "disabled" : ""} onclick="saveQuizAnswer('${todayKey}', ${qIdx}, ${oIdx})">
+              <span class="option-letter">${letters[oIdx]}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="question-box">
+            <span class="tag">${q.category}</span>
+            <div class="question-text">${qIdx + 1}. ${q.q}</div>
+            <div class="options">${optsHtml}</div>
+            ${isAnswered ? `<div class="explanation"><strong>${userAns === q.answer ? "Correct!" : "Good guess!"}</strong> ${q.exp}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const summary = document.getElementById("quizSummary");
+      if (rec.completed) {
+        const others = PLAYERS.filter(p => p !== currentPlayer);
+        const othersText = others.map(p => {
+          const oRec = quizHistory[todayKey]?.[p];
+          return oRec?.completed ? `${p}: ${oRec.score}/3` : `${p}: waiting`;
+        }).join("  ·  ");
+
+        summary.innerHTML = `
+          <div class="quiz-banner">
+            <div>
+              <div class="serif" style="font-size:1.25rem;">You scored ${rec.score} / 3 today!</div>
+              <div style="font-size:0.9rem;color:#d8c8a4;margin-top:2px;">${othersText}</div>
+            </div>
+            <span class="tag" style="background:var(--gold);color:#141c2f;">Locked &amp; Synced</span>
+          </div>
+        `;
+      } else {
+        summary.innerHTML = "";
+      }
+    }
+
+    function renderFact() {
+      const f = US_FACTS[currentFactIdx];
+      document.getElementById("factCategory").textContent = f.category;
+      document.getElementById("factText").textContent = f.text;
+      renderSavedUI();
+    }
+
+    function nextRandomFact() {
+      let next = Math.floor(Math.random() * US_FACTS.length);
+      if (next === currentFactIdx && US_FACTS.length > 1) {
+        next = (next + 1) % US_FACTS.length;
+      }
+      currentFactIdx = next;
+      renderFact();
+    }
+
+    function toggleSaveCurrentFact() {
+      const f = US_FACTS[currentFactIdx];
+      toggleSavedFact({
+        id: `fact_${currentFactIdx}`,
+        type: `U.S. Fact · ${f.category}`,
+        title: f.category,
+        text: f.text
+      });
+    }
+
+    function renderSavedUI() {
+      document.getElementById("savedCount").textContent = savedFacts.length;
+
+      const fId = `fact_${currentFactIdx}`;
+      const isFactSaved = savedFacts.some(s => s.id === fId);
+      const factBtn = document.getElementById("factSaveBtn");
+      factBtn.className = "save-btn" + (isFactSaved ? " saved" : "");
+      factBtn.textContent = isFactSaved ? "★ Saved!" : "☆ Save to Talk About Later";
+
+      document.querySelectorAll("[data-otd-id]").forEach(btn => {
+        const id = btn.getAttribute("data-otd-id");
+        const saved = savedFacts.some(s => s.id === id);
+        btn.className = "save-btn" + (saved ? " saved" : "");
+        btn.textContent = saved ? "★ Saved" : "☆ Save";
+      });
+
+      const body = document.getElementById("savedModalBody");
+      if (!savedFacts.length) {
+        body.innerHTML = '<div class="empty-state">No saved facts yet. Tap ☆ Save on any fact or Today in History event to talk about it later!</div>';
+      } else {
+        body.innerHTML = savedFacts.map(item => `
+          <div class="saved-item">
+            <div class="saved-meta">
+              <span><strong>${item.type}</strong> · Saved by ${item.savedBy} (${item.savedAt})</span>
+              <button class="remove-btn" onclick='toggleSavedFact(${JSON.stringify({id: item.id}).replace(/'/g, "&apos;")})'>Remove</button>
+            </div>
+            <div>${item.text}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    // =========================================================================
+    // 8. WIKIMEDIA "ON THIS DAY" LIVE API
+    // =========================================================================
+    async function loadOnThisDay() {
+      const list = document.getElementById("onThisDayList");
+      list.innerHTML = '<div class="empty-state">Loading today\'s historical events from Wikimedia...</div>';
+
+      const now = new Date();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      const url = `https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/selected/${mm}/${dd}`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Wikimedia fetch failed");
+        const data = await res.json();
+        const events = data.selected || data.events || [];
+
+        const usKeywords = /united states|american|u\.s\.|president|congress|nasa|apollo|washington|new york|california/i;
+        const prioritized = [
+          ...events.filter(e => usKeywords.test(e.text)),
+          ...events.filter(e => !usKeywords.test(e.text))
+        ];
+
+        onThisDayEvents = prioritized.slice(0, 6).map((e, i) => ({
+          id: `otd_${mm}_${dd}_${e.year}_${i}`,
+          year: e.year,
+          text: e.text,
+          link: e.pages?.[0]?.content_urls?.desktop?.page || ""
+        }));
+
+        renderOnThisDay();
+      } catch (err) {
+        console.error(err);
+        list.innerHTML = '<div class="empty-state">Could not load live Wikimedia events right now. Please try Refresh in a moment.</div>';
+      }
+    }
+
+    function renderOnThisDay() {
+      const list = document.getElementById("onThisDayList");
+      if (!onThisDayEvents.length) {
+        list.innerHTML = '<div class="empty-state">No events found for today.</div>';
+        return;
+      }
+
+      list.innerHTML = onThisDayEvents.map(ev => {
+        const isSaved = savedFacts.some(s => s.id === ev.id);
+        const payload = JSON.stringify({
+          id: ev.id,
+          type: `On This Day · ${ev.year}`,
+          title: String(ev.year),
+          text: `${ev.year}: ${ev.text}`
+        }).replace(/'/g, "&apos;");
+
+        return `
+          <div class="history-item">
+            <div class="history-year">${ev.year}</div>
+            <div class="history-body">
+              <div class="history-text">${ev.text}</div>
+              ${ev.link ? `<a class="history-link" href="${ev.link}" target="_blank" rel="noopener">Read more on Wikipedia →</a>` : ""}
+            </div>
+            <button class="save-btn ${isSaved ? "saved" : ""}" data-otd-id="${ev.id}" onclick='toggleSavedFact(${payload})'>
+              ${isSaved ? "★ Saved" : "☆ Save"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 9. MODALS
+    // =========================================================================
+    function openSavedModal() {
+      renderSavedUI();
+      document.getElementById("savedModal").classList.add("open");
+    }
+
+    function openYesterdayModal() {
+      const yKey = getDateKey(-1);
+      const yQs = dailyQuestions[yKey] || [];
+      const yData = quizHistory[yKey] || {};
+      const body = document.getElementById("yesterdayModalBody");
+
+      const scoreSummary = `
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+          ${PLAYERS.map(p => `
+            <span class="tag">${PLAYER_EMOJI[p]} ${p}: ${yData[p]?.completed ? `${yData[p].score}/3` : "Did not finish"}</span>
+          `).join("")}
+        </div>
+      `;
+
+      if (!yQs.length) {
+        body.innerHTML = scoreSummary + '<div class="empty-state">No quiz questions recorded for yesterday yet.</div>';
+      } else {
+        body.innerHTML = scoreSummary + yQs.map((q, idx) => `
+          <div class="saved-item">
+            <div class="saved-meta"><strong>${q.category}</strong></div>
+            <div style="font-weight:600;color:var(--navy);margin-bottom:6px;">${idx + 1}. ${q.q}</div>
+            <div style="color:var(--green);font-weight:600;">✓ ${q.options[q.answer]}</div>
+            <div style="font-size:0.88rem;color:var(--muted);margin-top:4px;">${q.exp}</div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("yesterdayModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function renderAll() {
+      renderLeaderboard();
+      renderQuiz();
+      renderSavedUI();
+    }
+
+    // =========================================================================
+    // 10. BOOTSTRAP
+    // =========================================================================
+    document.getElementById("headerDate").textContent = formatDisplayDate();
+    document.documentElement.style.setProperty("--font-scale", textScale);
+
+    try {
+      const cachedScores = localStorage.getItem("bkh_scores_cache");
+      if (cachedScores) quizHistory = JSON.parse(cachedScores);
+      const cachedSaved = localStorage.getItem("bkh_saved_cache");
+      if (cachedSaved) savedFacts = JSON.parse(cachedSaved);
+      const cachedQuestions = localStorage.getItem("bkh_questions_cache");
+      if (cachedQuestions) dailyQuestions = JSON.parse(cachedQuestions);
+    } catch (_) {}
+
+    currentFactIdx = Math.floor(new Date().getDate() % US_FACTS.length);
+
+    switchPlayer(currentPlayer);
+    renderFact();
+    loadOnThisDay();
+    initFirebaseListeners();
+  </script>
+</body>
+</html>
