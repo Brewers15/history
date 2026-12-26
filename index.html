@@ -801,21 +801,21 @@
       <div class="week-banner" id="weekBanner"></div>
     </section>
 
-    <!-- Daily General History Quiz -->
+    <!-- Daily U.S. History Quiz -->
     <section class="card" aria-labelledby="quizTitle">
       <div class="card-header">
         <div>
-          <div class="card-kicker">Daily General History Quiz</div>
+          <div class="card-kicker">Daily U.S. History Quiz</div>
           <h2 class="card-title" id="quizTitle">Today's 3 Questions</h2>
         </div>
         <div class="tag" id="quizStatusTag">0 / 3 Answered</div>
       </div>
       <div class="quiz-meta">
-        <span>Same 3 fresh history questions for Boppa, Grandma &amp; Matt. Pulled live from The Trivia API &amp; synced via Firebase.</span>
+        <span>Same 3 American history questions for Boppa, Grandma &amp; Matt. Filtered from The Trivia API &amp; synced via Firebase.</span>
         <span class="tag tag-api" id="quizSourceTag">Loading...</span>
       </div>
       <div id="quizContainer">
-        <div class="empty-state">Loading today's history quiz...</div>
+        <div class="empty-state">Loading today's U.S. history quiz...</div>
       </div>
       <div id="quizSummary"></div>
     </section>
@@ -949,21 +949,18 @@
     const QUESTIONS_DOC = "daily_questions";
 
     // =========================================================================
-    // 2. OFFLINE FALLBACK QUESTIONS (General History only)
+    // 2. OFFLINE FALLBACK QUESTIONS (U.S. History ONLY)
     // =========================================================================
     const FALLBACK_QUESTIONS = [
       { id: "fb1", category: "U.S. History", q: "Which U.S. President issued the Emancipation Proclamation in 1863?", options: ["Ulysses S. Grant", "Abraham Lincoln", "Andrew Johnson", "James Buchanan"], answer: 1, exp: "Abraham Lincoln signed the Emancipation Proclamation on January 1, 1863." },
       { id: "fb2", category: "U.S. History", q: "What was the first permanent English settlement in North America?", options: ["Plymouth", "Roanoke", "Jamestown", "Boston"], answer: 2, exp: "Jamestown, Virginia was founded in 1607." },
-      { id: "fb3", category: "World History", q: "In what year did the Berlin Wall fall?", options: ["1985", "1987", "1989", "1991"], answer: 2, exp: "The Berlin Wall fell on November 9, 1989." },
-      { id: "fb4", category: "Space Race", q: "Who was the first human to walk on the Moon?", options: ["Buzz Aldrin", "John Glenn", "Neil Armstrong", "Michael Collins"], answer: 2, exp: "Neil Armstrong walked on the Moon on July 20, 1969." },
-      { id: "fb5", category: "U.S. History", q: "The Louisiana Purchase of 1803 was bought from which country?", options: ["Spain", "Great Britain", "France", "Mexico"], answer: 2, exp: "Thomas Jefferson's administration bought the territory from France for $15 million." },
-      { id: "fb6", category: "U.S. History", q: "Which amendment to the U.S. Constitution granted women the right to vote?", options: ["15th Amendment", "18th Amendment", "19th Amendment", "21st Amendment"], answer: 2, exp: "Ratified in 1920, the 19th Amendment guaranteed women's suffrage." },
-      { id: "fb7", category: "World History", q: "Who is credited with inventing the movable-type printing press in Europe around 1440?", options: ["Johannes Gutenberg", "Galileo Galilei", "Leonardo da Vinci", "Isaac Newton"], answer: 0, exp: "Gutenberg's press sparked the printing revolution in Europe." },
-      { id: "fb8", category: "U.S. History", q: "Where did the Constitutional Convention meet in 1787?", options: ["New York City", "Philadelphia", "Boston", "Williamsburg"], answer: 1, exp: "Delegates met at Independence Hall in Philadelphia." },
-      { id: "fb9", category: "WWII", q: "What was the codename for the Allied invasion of Normandy on June 6, 1944?", options: ["Operation Market Garden", "Operation Overlord", "Operation Torch", "Operation Barbarossa"], answer: 1, exp: "Operation Overlord launched the D-Day landings." },
-      { id: "fb10", category: "U.S. History", q: "Which battle is widely considered the turning point of the American Civil War in 1863?", options: ["Antietam", "Bull Run", "Gettysburg", "Shiloh"], answer: 2, exp: "The Union victory at Gettysburg in July 1863 ended Lee's invasion of the North." },
-      { id: "fb11", category: "World History", q: "In what year did the RMS Titanic sink?", options: ["1908", "1912", "1915", "1918"], answer: 1, exp: "The Titanic sank on April 15, 1912." },
-      { id: "fb12", category: "U.S. History", q: "What major canal opened in 1914, connecting the Atlantic and Pacific Oceans?", options: ["Suez Canal", "Erie Canal", "Panama Canal", "Welland Canal"], answer: 2, exp: "The Panama Canal opened in August 1914." }
+      { id: "fb3", category: "Space Race", q: "Who was the first human to walk on the Moon?", options: ["Buzz Aldrin", "John Glenn", "Neil Armstrong", "Michael Collins"], answer: 2, exp: "Neil Armstrong walked on the Moon during Apollo 11 on July 20, 1969." },
+      { id: "fb4", category: "U.S. History", q: "The Louisiana Purchase of 1803 was bought from which country?", options: ["Spain", "Great Britain", "France", "Mexico"], answer: 2, exp: "Thomas Jefferson's administration bought the territory from France for $15 million." },
+      { id: "fb5", category: "U.S. History", q: "Which amendment to the U.S. Constitution granted women the right to vote?", options: ["15th Amendment", "18th Amendment", "19th Amendment", "21st Amendment"], answer: 2, exp: "Ratified in 1920, the 19th Amendment guaranteed women's suffrage." },
+      { id: "fb6", category: "U.S. History", q: "Where did the Constitutional Convention meet in 1787?", options: ["New York City", "Philadelphia", "Boston", "Williamsburg"], answer: 1, exp: "Delegates met at Independence Hall in Philadelphia." },
+      { id: "fb7", category: "U.S. History", q: "Which battle is widely considered the turning point of the American Civil War in 1863?", options: ["Antietam", "Bull Run", "Gettysburg", "Shiloh"], answer: 2, exp: "The Union victory at Gettysburg in July 1863 ended Lee's invasion of the North." },
+      { id: "fb8", category: "U.S. History", q: "What major canal opened in 1914, connecting the Atlantic and Pacific Oceans?", options: ["Suez Canal", "Erie Canal", "Panama Canal", "Welland Canal"], answer: 2, exp: "The Panama Canal opened in August 1914, built and controlled by the U.S. for decades." },
+      { id: "fb9", category: "U.S. History", q: "Which U.S. President established the Interstate Highway System in 1956?", options: ["Harry Truman", "Dwight D. Eisenhower", "John F. Kennedy", "Lyndon B. Johnson"], answer: 1, exp: "President Eisenhower signed the Federal-Aid Highway Act of 1956." }
     ];
 
     // =========================================================================
@@ -1006,7 +1003,6 @@
     let currentOtdTab = "events";
     let isFetchingTodayQuestions = false;
 
-    // Cache for live Wikipedia background summaries on quiz answers
     const wikiSummaryCache = {};
     const wikiFetchInFlight = new Set();
 
@@ -1056,8 +1052,8 @@
     }
 
     function formatDifficulty(diff) {
-      if (!diff) return "History";
-      return `History · ${diff.charAt(0).toUpperCase() + diff.slice(1)}`;
+      if (!diff) return "U.S. History";
+      return `U.S. History · ${diff.charAt(0).toUpperCase() + diff.slice(1)}`;
     }
 
     function escapeHtml(str) {
@@ -1112,7 +1108,6 @@
       const fallbackUrl = `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(answerText)}`;
 
       try {
-        // Search Wikipedia for the best matching article title using answer + question context
         const searchQuery = `${answerText}`;
         const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(searchQuery)}&srlimit=1&format=json&origin=*`;
         const searchRes = await fetch(searchUrl);
@@ -1141,7 +1136,7 @@
     }
 
     // =========================================================================
-    // 6. THE TRIVIA API + FIREBASE CACHING
+    // 6. THE TRIVIA API (FILTERED TO U.S. HISTORY) + FIREBASE CACHING
     // =========================================================================
     function getFallbackForDate(dateKey) {
       let seed = 0;
@@ -1166,7 +1161,7 @@
       isFetchingTodayQuestions = true;
 
       const sourceTag = document.getElementById("quizSourceTag");
-      if (sourceTag) sourceTag.textContent = "Fetching from The Trivia API...";
+      if (sourceTag) sourceTag.textContent = "Fetching U.S. History...";
 
       try {
         if (db) {
@@ -1181,12 +1176,19 @@
           }
         }
 
-        const apiUrl = "https://the-trivia-api.com/v2/questions?categories=history&limit=3&difficulties=easy,medium&region=US";
+        // Pull a larger batch (limit=50) and filter strictly for U.S. History keywords
+        const apiUrl = "https://the-trivia-api.com/v2/questions?categories=history&limit=50&difficulties=easy,medium&region=US";
         const res = await fetch(apiUrl);
         if (!res.ok) throw new Error("Trivia API request failed");
         const rawQs = await res.json();
 
-        const formatted = rawQs.slice(0, 3).map((item, idx) => {
+        const usRegex = /\b(united states|u\.s\.|usa|america|american|president|congress|senate|white house|constitution|civil war|revolutionary war|declaration of independence|gettysburg|pearl harbor|apollo|nasa|new york|washington|lincoln|jefferson|roosevelt|kennedy|virginia|texas|california|alaska|hawaii|chicago|boston|philadelphia|liberty bell|statue of liberty|ohio|florida|georgia|illinois|michigan|pennsylvania|massachusetts|wisconsin)\b/i;
+
+        const usOnly = rawQs.filter(item =>
+          usRegex.test(item.question.text) || usRegex.test(item.correctAnswer)
+        );
+
+        const formatted = usOnly.slice(0, 3).map((item, idx) => {
           const allOptions = shuffleArray([item.correctAnswer, ...item.incorrectAnswers]);
           const correctIndex = allOptions.indexOf(item.correctAnswer);
           return {
@@ -1199,7 +1201,16 @@
           };
         });
 
-        if (formatted.length < 3) throw new Error("Not enough questions returned");
+        // If fewer than 3 U.S. questions matched, top up from our U.S.-only fallback bank
+        if (formatted.length < 3) {
+          const fallbacks = getFallbackForDate(dateKey);
+          for (const fb of fallbacks) {
+            if (formatted.length >= 3) break;
+            if (!formatted.some(item => item.q === fb.q)) {
+              formatted.push(fb);
+            }
+          }
+        }
 
         dailyQuestions[dateKey] = formatted;
         localStorage.setItem("bkh_questions_cache", JSON.stringify(dailyQuestions));
@@ -1211,7 +1222,7 @@
           );
         }
       } catch (err) {
-        console.warn("Falling back to offline questions:", err);
+        console.warn("Falling back to offline U.S. History questions:", err);
         dailyQuestions[dateKey] = getFallbackForDate(dateKey);
       } finally {
         isFetchingTodayQuestions = false;
@@ -1467,13 +1478,13 @@
       const sourceTag = document.getElementById("quizSourceTag");
 
       if (!qs.length) {
-        container.innerHTML = '<div class="empty-state">Loading today\'s history quiz from The Trivia API...</div>';
+        container.innerHTML = '<div class="empty-state">Loading today\'s U.S. history quiz...</div>';
         return;
       }
 
-      const isFallback = qs[0].id?.startsWith("fb");
+      const allFallback = qs.every(q => q.id?.startsWith("fb"));
       if (sourceTag) {
-        sourceTag.textContent = isFallback ? "Offline Backup" : "Live · The Trivia API";
+        sourceTag.textContent = allFallback ? "Offline Backup · U.S. History" : "Live · U.S. History";
       }
 
       const rec = quizHistory[todayKey]?.[currentPlayer] || { answers: {}, score: 0, completed: false };
