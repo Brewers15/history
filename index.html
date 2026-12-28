@@ -39,9 +39,7 @@
       --shadow: 0 6px 20px rgba(27, 42, 74, 0.08);
     }
 
-    html {
-      font-size: calc(16px * var(--font-scale));
-    }
+    html { font-size: calc(16px * var(--font-scale)); }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -57,9 +55,7 @@
       padding-bottom: 60px;
     }
 
-    h1, h2, h3, .serif {
-      font-family: 'Playfair Display', Georgia, serif;
-    }
+    h1, h2, h3, .serif { font-family: 'Playfair Display', Georgia, serif; }
 
     /* Header */
     header {
@@ -83,11 +79,7 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .brand-icon {
       width: 44px;
@@ -100,12 +92,7 @@
       font-size: 1.35rem;
     }
 
-    .brand h1 {
-      font-size: 1.45rem;
-      line-height: 1.1;
-      letter-spacing: 0.2px;
-    }
-
+    .brand h1 { font-size: 1.45rem; line-height: 1.1; letter-spacing: 0.2px; }
     .brand .subtitle {
       font-size: 0.78rem;
       color: #d8c8a4;
@@ -115,12 +102,7 @@
       margin-top: 2px;
     }
 
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .player-toggle {
       display: inline-flex;
@@ -207,12 +189,7 @@
       font-weight: 500;
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #999;
-    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #999; }
     .dot.live { background: #1f9d55; }
     .dot.err { background: #c53030; }
 
@@ -236,12 +213,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .header-btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .header-btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .card-kicker {
       font-size: 0.75rem;
@@ -252,11 +224,7 @@
       margin-bottom: 2px;
     }
 
-    .card-title {
-      font-size: 1.45rem;
-      color: var(--navy);
-      line-height: 1.2;
-    }
+    .card-title { font-size: 1.45rem; color: var(--navy); line-height: 1.2; }
 
     /* Showdown & Leaderboard */
     .showdown-grid {
@@ -279,9 +247,7 @@
       background: linear-gradient(180deg, #fbf4e4 0%, #f6efe0 100%);
     }
 
-    .player-stat-card.active-player {
-      box-shadow: inset 0 0 0 2px var(--navy);
-    }
+    .player-stat-card.active-player { box-shadow: inset 0 0 0 2px var(--navy); }
 
     .stat-name {
       display: flex;
@@ -301,12 +267,7 @@
       line-height: 1.1;
     }
 
-    .today-status {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 2px;
-      margin-bottom: 12px;
-    }
+    .today-status { font-size: 0.85rem; color: var(--muted); margin-top: 2px; margin-bottom: 12px; }
 
     .mini-stats {
       display: flex;
@@ -318,9 +279,7 @@
       color: var(--text);
     }
 
-    .mini-stats span strong {
-      color: var(--navy);
-    }
+    .mini-stats span strong { color: var(--navy); }
 
     .week-banner {
       margin-top: 14px;
@@ -355,24 +314,12 @@
     }
 
     .btn:hover { background: var(--surface-alt); }
-
-    .btn-primary {
-      background: var(--navy);
-      color: #fffdf8;
-      border-color: var(--navy);
-    }
-
+    .btn-primary { background: var(--navy); color: #fffdf8; border-color: var(--navy); }
     .btn-primary:hover { background: var(--navy-light); }
-
-    .btn-gold {
-      background: var(--gold);
-      color: #141c2f;
-      border-color: var(--gold);
-    }
-
+    .btn-gold { background: var(--gold); color: #141c2f; border-color: var(--gold); }
     .btn-gold:hover { filter: brightness(0.95); }
 
-    /* Sub-tabs (Events / Notable Births) */
+    /* Sub-tabs */
     .tab-bar {
       display: inline-flex;
       background: var(--surface-alt);
@@ -395,10 +342,7 @@
       transition: all 0.15s ease;
     }
 
-    .tab-btn.active {
-      background: var(--navy);
-      color: #fffdf8;
-    }
+    .tab-btn.active { background: var(--navy); color: #fffdf8; }
 
     /* Quiz */
     .quiz-meta {
@@ -422,10 +366,7 @@
       letter-spacing: 0.2px;
     }
 
-    .tag-api {
-      background: #e3ecf7;
-      color: #1e4273;
-    }
+    .tag-api { background: #e3ecf7; color: #1e4273; }
 
     .question-box {
       background: var(--bg);
@@ -436,18 +377,8 @@
     }
 
     .question-box:last-child { margin-bottom: 0; }
-
-    .question-text {
-      font-size: 1.08rem;
-      font-weight: 600;
-      color: var(--navy);
-      margin: 8px 0 14px;
-    }
-
-    .options {
-      display: grid;
-      gap: 9px;
-    }
+    .question-text { font-size: 1.08rem; font-weight: 600; color: var(--navy); margin: 8px 0 14px; }
+    .options { display: grid; gap: 9px; }
 
     .option-btn {
       width: 100%;
@@ -466,11 +397,7 @@
       transition: all 0.15s ease;
     }
 
-    .option-btn:hover:not(:disabled) {
-      border-color: var(--navy);
-      background: #f9f6ee;
-    }
-
+    .option-btn:hover:not(:disabled) { border-color: var(--navy); background: #f9f6ee; }
     .option-btn:disabled { cursor: default; }
 
     .option-letter {
@@ -486,26 +413,10 @@
       flex-shrink: 0;
     }
 
-    .option-btn.correct {
-      background: var(--green-bg);
-      border-color: var(--green);
-      color: #13472d;
-      font-weight: 600;
-    }
-    .option-btn.correct .option-letter {
-      background: var(--green);
-      color: #fff;
-    }
-
-    .option-btn.wrong {
-      background: var(--red-bg);
-      border-color: var(--red);
-      color: #6b1d1d;
-    }
-    .option-btn.wrong .option-letter {
-      background: var(--red);
-      color: #fff;
-    }
+    .option-btn.correct { background: var(--green-bg); border-color: var(--green); color: #13472d; font-weight: 600; }
+    .option-btn.correct .option-letter { background: var(--green); color: #fff; }
+    .option-btn.wrong { background: var(--red-bg); border-color: var(--red); color: #6b1d1d; }
+    .option-btn.wrong .option-letter { background: var(--red); color: #fff; }
 
     .explanation {
       margin-top: 12px;
@@ -526,12 +437,7 @@
       line-height: 1.5;
     }
 
-    .wiki-snippet-loading {
-      margin-top: 8px;
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-style: italic;
-    }
+    .wiki-snippet-loading { margin-top: 8px; font-size: 0.85rem; color: var(--muted); font-style: italic; }
 
     .quiz-banner {
       background: var(--navy);
@@ -545,6 +451,64 @@
       justify-content: space-between;
       gap: 12px;
     }
+
+    /* Timeline Mini-Game */
+    .timeline-list { display: grid; gap: 10px; margin: 12px 0 14px; }
+
+    .timeline-item {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .timeline-item.correct { background: var(--green-bg); border-color: var(--green); }
+    .timeline-item.wrong { background: var(--red-bg); border-color: var(--red); }
+
+    .timeline-pos {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fffdf8;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .timeline-text { flex: 1; font-weight: 500; color: var(--navy); font-size: 0.96rem; }
+    .timeline-year-badge {
+      background: var(--gold-soft);
+      color: #6b4e16;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin-left: 6px;
+    }
+
+    .timeline-controls { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+    .move-btn {
+      width: 30px;
+      height: 26px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .move-btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .move-btn:disabled { opacity: 0.35; cursor: default; }
 
     /* Random Fact */
     .fact-card {
@@ -560,20 +524,8 @@
       margin: 10px 0 16px;
     }
 
-    .fact-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .fact-actions-left {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
+    .fact-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .fact-actions-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     /* Star / Heart Save Button */
     .save-btn {
@@ -593,17 +545,10 @@
     }
 
     .save-btn:hover { border-color: var(--gold); color: var(--navy); }
-    .save-btn.saved {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      color: #70500f;
-    }
+    .save-btn.saved { background: var(--gold-soft); border-color: var(--gold); color: #70500f; }
 
-    /* Today in History */
-    .history-list {
-      display: grid;
-      gap: 12px;
-    }
+    /* Today in History with Archival Thumbnail Previews */
+    .history-list { display: grid; gap: 12px; }
 
     .history-item {
       background: var(--bg);
@@ -616,12 +561,22 @@
       gap: 14px;
     }
 
+    .history-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      flex-shrink: 0;
+    }
+
     .history-year {
       font-family: 'Playfair Display', Georgia, serif;
       font-weight: 700;
       font-size: 1.15rem;
       color: var(--navy);
-      min-width: 58px;
+      min-width: 56px;
     }
 
     .history-body { flex: 1; }
@@ -635,6 +590,32 @@
       text-decoration: none;
     }
     .history-link:hover { text-decoration: underline; }
+
+    /* Historical Passport Stamps Grid */
+    .passport-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .stamp-card {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      background: var(--bg);
+      opacity: 0.62;
+    }
+
+    .stamp-card.unlocked {
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #fffaf0 0%, #f5e8cb 100%);
+      opacity: 1;
+    }
+
+    .stamp-icon { font-size: 1.65rem; margin-bottom: 4px; }
+    .stamp-title { font-weight: 700; font-size: 0.88rem; color: var(--navy); }
+    .stamp-desc { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
     /* Modal / Drawer */
     .modal-backdrop {
@@ -654,9 +635,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      max-width: 640px;
+      max-width: 680px;
       width: 100%;
-      max-height: 85vh;
+      max-height: 86vh;
       display: flex;
       flex-direction: column;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
@@ -670,21 +651,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
 
-    .modal-body {
-      padding: 18px 20px;
-      overflow-y: auto;
-      display: grid;
-      gap: 12px;
-    }
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: grid; gap: 12px; }
 
-    .empty-state {
-      text-align: center;
-      color: var(--muted);
-      padding: 28px 12px;
-      font-style: italic;
-    }
+    .empty-state { text-align: center; color: var(--muted); padding: 26px 12px; font-style: italic; }
 
     .saved-item {
       background: var(--bg);
@@ -702,21 +674,9 @@
       margin-bottom: 6px;
     }
 
-    .remove-btn {
-      background: none;
-      border: none;
-      color: var(--red);
-      cursor: pointer;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
+    .remove-btn { background: none; border: none; color: var(--red); cursor: pointer; font-size: 0.8rem; font-weight: 600; }
 
-    .trophy-summary {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 6px;
-    }
+    .trophy-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 6px; }
 
     .trophy-pill {
       background: var(--gold-soft);
@@ -726,23 +686,12 @@
       text-align: center;
     }
 
-    .trophy-pill .count {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: var(--navy);
-      line-height: 1.1;
-    }
-
-    .trophy-pill .label {
-      font-size: 0.82rem;
-      color: #6b4e16;
-      font-weight: 600;
-      margin-top: 2px;
-    }
+    .trophy-pill .count { font-family: 'Playfair Display', Georgia, serif; font-size: 1.55rem; font-weight: 700; color: var(--navy); line-height: 1.1; }
+    .trophy-pill .label { font-size: 0.82rem; color: #6b4e16; font-weight: 600; margin-top: 2px; }
 
     @media (max-width: 640px) {
       .history-item { flex-direction: column; gap: 8px; }
+      .history-thumb { width: 84px; height: 84px; }
       .header-inner { padding: 12px 14px; }
       .card { padding: 16px; }
       .player-btn { padding: 6px 11px; font-size: 0.84rem; }
@@ -770,6 +719,9 @@
         <button class="icon-btn" onclick="openSavedModal()" title="Saved Facts to Talk About">
           ⭐ Saved <span class="badge-count" id="savedCount">0</span>
         </button>
+        <button class="icon-btn" onclick="openTrophyModal('passport')" title="Historical Passport Badges">
+          🛂 Stamps
+        </button>
         <button class="icon-btn" onclick="adjustText(-0.1)" title="Decrease text size">A-</button>
         <button class="icon-btn" onclick="adjustText(0.1)" title="Increase text size">A+</button>
       </div>
@@ -793,7 +745,8 @@
           <h2 class="card-title" id="leaderboardTitle">Daily Showdown &amp; Leaderboard</h2>
         </div>
         <div class="header-btn-row">
-          <button class="btn btn-gold" onclick="openTrophyModal()">🏆 Trophy Case</button>
+          <button class="btn btn-gold" onclick="openTrophyModal('trophies')">🏆 Trophy Case</button>
+          <button class="btn" onclick="openMissedModal()">🔁 Review Missed</button>
           <button class="btn" onclick="openYesterdayModal()">📅 Yesterday's Recap</button>
         </div>
       </div>
@@ -820,6 +773,22 @@
       <div id="quizSummary"></div>
     </section>
 
+    <!-- Weekly Timeline Mini-Game: Put These in Order -->
+    <section class="card" aria-labelledby="timelineTitle">
+      <div class="card-header">
+        <div>
+          <div class="card-kicker">Weekly Mini-Game</div>
+          <h2 class="card-title" id="timelineTitle">Put These in Order</h2>
+        </div>
+        <span class="tag" id="timelineStatusTag">Earliest → Latest</span>
+      </div>
+      <p style="font-size:0.9rem;color:var(--muted);margin-bottom:8px;">
+        Arrange these 4 U.S. history events from <strong>earliest</strong> (top) to <strong>most recent</strong> (bottom). New challenge every Sunday!
+      </p>
+      <div class="timeline-list" id="timelineList"></div>
+      <div id="timelineActions" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;"></div>
+    </section>
+
     <!-- Random American History Fact -->
     <section class="card fact-card" aria-labelledby="factTitle">
       <div class="card-header" style="border-bottom-color: rgba(184,138,50,0.3);">
@@ -839,7 +808,7 @@
       </div>
     </section>
 
-    <!-- Today in U.S. History (Wikimedia Live API: Events + Notable Births) -->
+    <!-- Today in U.S. History (Wikimedia Live API: Events + Notable Births + Archival Thumbnails) -->
     <section class="card" aria-labelledby="onThisDayTitle">
       <div class="card-header">
         <div>
@@ -871,14 +840,31 @@
     </div>
   </div>
 
-  <!-- Trophy Case Modal -->
+  <!-- Trophy Case & Historical Passport Modal -->
   <div class="modal-backdrop" id="trophyModal" onclick="closeModalOnBackdrop(event, 'trophyModal')">
     <div class="modal">
       <div class="modal-header">
-        <h3 class="serif">🏆 Weekly Trophy Case</h3>
+        <h3 class="serif">🏆 Trophy Case &amp; Passport</h3>
         <button class="icon-btn" onclick="closeModal('trophyModal')">Close</button>
       </div>
+      <div style="padding:12px 20px 0;display:flex;justify-content:center;">
+        <div class="tab-bar">
+          <button class="tab-btn active" id="tabTrophies" onclick="switchTrophyModalTab('trophies')">Weekly Trophies</button>
+          <button class="tab-btn" id="tabPassport" onclick="switchTrophyModalTab('passport')">Passport Stamps</button>
+        </div>
+      </div>
       <div class="modal-body" id="trophyModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Review Missed Questions Modal -->
+  <div class="modal-backdrop" id="missedModal" onclick="closeModalOnBackdrop(event, 'missedModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="serif">🔁 Review Missed Questions</h3>
+        <button class="icon-btn" onclick="closeModal('missedModal')">Close</button>
+      </div>
+      <div class="modal-body" id="missedModalBody"></div>
     </div>
   </div>
 
@@ -898,7 +884,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
   <script>
-    // Inject inline Web App Manifest for Android / desktop Add to Home Screen
+    // Inject inline Web App Manifest for Add to Home Screen
     (function setupManifest() {
       const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%231b2a4a'/%3E%3Ccircle cx='96' cy='96' r='76' fill='none' stroke='%23b88a32' stroke-width='6'/%3E%3Ctext x='96' y='120' font-size='88' text-anchor='middle'%3E%F0%9F%8F%9B%EF%B8%8F%3C/text%3E%3C/svg%3E";
       const manifest = {
@@ -914,9 +900,7 @@
         ]
       };
       const link = document.getElementById("pwaManifest");
-      if (link) {
-        link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
-      }
+      if (link) link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
     })();
 
     // =========================================================================
@@ -942,14 +926,13 @@
     const PLAYERS = ["Boppa", "Grandma", "Matt"];
     const PLAYER_EMOJI = { Boppa: "👴", Grandma: "👵", Matt: "👨" };
 
-    // Shared U.S. History keyword filter used for both the Daily Quiz and Today in History
     const US_HISTORY_REGEX = /\b(united states|u\.s\.|u\.s\.a\.|usa|america|american|americans|president|congress|senate|house of representatives|supreme court|white house|constitution|constitutional|civil war|revolutionary war|declaration of independence|gettysburg|pearl harbor|apollo|nasa|new york|washington|lincoln|jefferson|roosevelt|kennedy|eisenhower|truman|reagan|virginia|texas|california|alaska|hawaii|chicago|boston|philadelphia|los angeles|san francisco|miami|seattle|denver|atlanta|detroit|milwaukee|liberty bell|statue of liberty|ohio|florida|georgia|illinois|michigan|pennsylvania|massachusetts|wisconsin|minnesota|iowa|indiana|kentucky|tennessee|north carolina|south carolina|maryland|new jersey|connecticut|arizona|colorado|oregon|nevada|utah|missouri|louisiana|alabama|mississippi|arkansas|kansas|nebraska|oklahoma|maine|vermont|new hampshire|rhode island|delaware|montana|wyoming|idaho|north dakota|south dakota|new mexico|west virginia)\b/i;
 
-    // Dedicated Firestore collection so other apps on movie-portal are untouched
     const COLLECTION = "boppa_history";
     const SCORES_DOC = "quiz_history";
     const SAVED_DOC = "saved_facts";
     const QUESTIONS_DOC = "daily_questions";
+    const TIMELINE_DOC = "timeline_progress";
 
     // =========================================================================
     // 2. OFFLINE FALLBACK QUESTIONS (U.S. History ONLY)
@@ -967,7 +950,29 @@
     ];
 
     // =========================================================================
-    // 3. RANDOM AMERICAN HISTORY FACTS BANK (With Wikipedia "Tell me more" links)
+    // 3. WEEKLY TIMELINE EVENTS BANK (U.S. History)
+    // =========================================================================
+    const TIMELINE_EVENTS = [
+      { id: "t1", year: 1607, text: "Jamestown becomes the first permanent English settlement in America" },
+      { id: "t2", year: 1776, text: "Declaration of Independence is adopted in Philadelphia" },
+      { id: "t3", year: 1787, text: "U.S. Constitution is signed at the Constitutional Convention" },
+      { id: "t4", year: 1803, text: "United States completes the Louisiana Purchase from France" },
+      { id: "t5", year: 1825, text: "Erie Canal opens, linking the Great Lakes to New York City" },
+      { id: "t6", year: 1848, text: "California Gold Rush begins at Sutter's Mill" },
+      { id: "t7", year: 1863, text: "Lincoln issues the Emancipation Proclamation" },
+      { id: "t8", year: 1869, text: "First Transcontinental Railroad is completed in Utah" },
+      { id: "t9", year: 1876, text: "Alexander Graham Bell patents the telephone" },
+      { id: "t10", year: 1903, text: "Wright brothers make the first powered flight at Kitty Hawk" },
+      { id: "t11", year: 1920, text: "19th Amendment grants women the right to vote" },
+      { id: "t12", year: 1933, text: "FDR launches the New Deal during the Great Depression" },
+      { id: "t13", year: 1941, text: "Attack on Pearl Harbor brings the U.S. into World War II" },
+      { id: "t14", year: 1956, text: "Eisenhower signs the Interstate Highway System into law" },
+      { id: "t15", year: 1969, text: "Apollo 11 lands the first humans on the Moon" },
+      { id: "t16", year: 1976, text: "United States celebrates its Bicentennial" }
+    ];
+
+    // =========================================================================
+    // 4. RANDOM AMERICAN HISTORY FACTS BANK
     // =========================================================================
     const US_FACTS = [
       { category: "Presidential", text: "Abraham Lincoln is the only U.S. President to hold a patent—for a device designed to lift steamboats over shallow shoals and sandbars.", wiki: "https://en.wikipedia.org/wiki/Abraham_Lincoln%27s_patent" },
@@ -991,7 +996,7 @@
     ];
 
     // =========================================================================
-    // 4. APP STATE & DATE HELPERS
+    // 5. APP STATE & DATE HELPERS
     // =========================================================================
     let currentPlayer = localStorage.getItem("bkh_player") || "Boppa";
     if (!PLAYERS.includes(currentPlayer)) currentPlayer = "Boppa";
@@ -1000,12 +1005,14 @@
     let quizHistory = {};
     let dailyQuestions = {};
     let savedFacts = [];
+    let timelineProgress = {}; // { "YYYY-MM-DD": { Boppa: { order: [...ids], submitted: bool, correctCount: num } } }
+    let draftTimelineOrder = [];
     let currentFactIdx = 0;
     let onThisDayEvents = [];
     let onThisDayBirths = [];
     let currentOtdTab = "events";
+    let currentTrophyTab = "trophies";
     let isFetchingTodayQuestions = false;
-
     const wikiSummaryCache = {};
     const wikiFetchInFlight = new Set();
 
@@ -1043,6 +1050,20 @@
 
     function formatDisplayDate(dateObj = new Date()) {
       return dateObj.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    }
+
+    function seededPick(arr, count, seedStr) {
+      let seed = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
+      }
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const j = Math.floor((seed / 4294967296) * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, count);
     }
 
     function shuffleArray(arr) {
@@ -1088,11 +1109,134 @@
         if (btn) btn.classList.toggle("active", p === name);
       });
       document.getElementById("activePlayerLabel").textContent = name;
+      initDraftTimelineOrder();
       renderAll();
     }
 
     // =========================================================================
-    // 5. LIVE WIKIPEDIA SUMMARY LOOKUP (For answered quiz questions)
+    // 6. WEEKLY TIMELINE MINI-GAME ("PUT THESE IN ORDER")
+    // =========================================================================
+    function getWeeklyTimelineEvents(weekStartKey) {
+      return seededPick(TIMELINE_EVENTS, 4, `timeline_${weekStartKey}`);
+    }
+
+    function initDraftTimelineOrder() {
+      const weekKey = getWeekStartKey(getDateKey(0));
+      const existing = timelineProgress[weekKey]?.[currentPlayer];
+      if (existing && Array.isArray(existing.order) && existing.order.length === 4) {
+        draftTimelineOrder = [...existing.order];
+      } else {
+        const events = getWeeklyTimelineEvents(weekKey);
+        draftTimelineOrder = seededPick(events, 4, `shuffle_${weekKey}`).map(e => e.id);
+      }
+    }
+
+    function moveTimelineItem(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= draftTimelineOrder.length) return;
+      [draftTimelineOrder[idx], draftTimelineOrder[target]] = [draftTimelineOrder[target], draftTimelineOrder[idx]];
+      renderTimeline();
+    }
+
+    async function submitTimelineOrder() {
+      const weekKey = getWeekStartKey(getDateKey(0));
+      const events = getWeeklyTimelineEvents(weekKey);
+      const correctOrder = [...events].sort((a, b) => a.year - b.year).map(e => e.id);
+
+      let correctCount = 0;
+      draftTimelineOrder.forEach((id, idx) => {
+        if (id === correctOrder[idx]) correctCount++;
+      });
+
+      if (!timelineProgress[weekKey]) timelineProgress[weekKey] = {};
+      timelineProgress[weekKey][currentPlayer] = {
+        order: [...draftTimelineOrder],
+        submitted: true,
+        correctCount,
+        perfect: correctCount === 4
+      };
+
+      localStorage.setItem("bkh_timeline_cache", JSON.stringify(timelineProgress));
+      renderTimeline();
+
+      if (db) {
+        try {
+          await db.collection(COLLECTION).doc(TIMELINE_DOC).set(
+            { weeks: timelineProgress },
+            { merge: true }
+          );
+        } catch (err) {
+          console.error("Failed to save timeline:", err);
+        }
+      }
+    }
+
+    function renderTimeline() {
+      const weekKey = getWeekStartKey(getDateKey(0));
+      const events = getWeeklyTimelineEvents(weekKey);
+      const eventMap = Object.fromEntries(events.map(e => [e.id, e]));
+      const correctOrder = [...events].sort((a, b) => a.year - b.year).map(e => e.id);
+      const savedRec = timelineProgress[weekKey]?.[currentPlayer];
+      const submitted = Boolean(savedRec?.submitted);
+
+      if (!draftTimelineOrder.length) initDraftTimelineOrder();
+      const orderToShow = submitted ? savedRec.order : draftTimelineOrder;
+
+      const listEl = document.getElementById("timelineList");
+      const statusTag = document.getElementById("timelineStatusTag");
+      const actionsEl = document.getElementById("timelineActions");
+
+      if (submitted) {
+        statusTag.textContent = `${savedRec.correctCount} / 4 Correct`;
+      } else {
+        statusTag.textContent = "Earliest → Latest";
+      }
+
+      listEl.innerHTML = orderToShow.map((id, idx) => {
+        const ev = eventMap[id];
+        if (!ev) return "";
+        const isRight = submitted && id === correctOrder[idx];
+        const isWrong = submitted && id !== correctOrder[idx];
+        const cls = ["timeline-item", isRight ? "correct" : "", isWrong ? "wrong" : ""].join(" ");
+        return `
+          <div class="${cls}">
+            <div class="timeline-pos">${idx + 1}</div>
+            <div class="timeline-text">
+              ${escapeHtml(ev.text)}
+              ${submitted ? `<span class="timeline-year-badge">${ev.year}</span>` : ""}
+            </div>
+            ${!submitted ? `
+              <div class="timeline-controls">
+                <button class="move-btn" ${idx === 0 ? "disabled" : ""} onclick="moveTimelineItem(${idx}, -1)" aria-label="Move up">▲</button>
+                <button class="move-btn" ${idx === orderToShow.length - 1 ? "disabled" : ""} onclick="moveTimelineItem(${idx}, 1)" aria-label="Move down">▼</button>
+              </div>
+            ` : `<span>${isRight ? "✅" : "❌"}</span>`}
+          </div>
+        `;
+      }).join("");
+
+      if (submitted) {
+        const others = PLAYERS.filter(p => p !== currentPlayer).map(p => {
+          const r = timelineProgress[weekKey]?.[p];
+          return r?.submitted ? `${p}: ${r.correctCount}/4` : `${p}: waiting`;
+        }).join(" · ");
+        actionsEl.innerHTML = `
+          <div style="font-size:0.9rem;color:var(--navy);">
+            <strong>${savedRec.perfect ? "🎉 Perfect Timeline!" : `You got ${savedRec.correctCount}/4 in the right spot.`}</strong>
+            <span style="color:var(--muted);margin-left:8px;">${others}</span>
+          </div>
+          <span class="tag">Locked for this week</span>
+        `;
+      } else {
+        actionsEl.innerHTML = `
+          <span style="font-size:0.84rem;color:var(--muted);">Use ▲ / ▼ to arrange, then lock in your order.</span>
+          <button class="btn btn-primary" onclick="submitTimelineOrder()">Check My Order</button>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 7. LIVE WIKIPEDIA SUMMARY LOOKUP (For answered quiz questions)
     // =========================================================================
     function trimToSentences(text, maxSentences = 3) {
       if (!text) return "";
@@ -1111,8 +1255,7 @@
       const fallbackUrl = `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(answerText)}`;
 
       try {
-        const searchQuery = `${answerText}`;
-        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(searchQuery)}&srlimit=1&format=json&origin=*`;
+        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(answerText)}&srlimit=1&format=json&origin=*`;
         const searchRes = await fetch(searchUrl);
         if (!searchRes.ok) throw new Error("Wiki search failed");
         const searchData = await searchRes.json();
@@ -1125,12 +1268,13 @@
           const sumRes = await fetch(summaryUrl);
           if (!sumRes.ok) throw new Error("Wiki summary failed");
           const sumData = await sumRes.json();
-          const extract = trimToSentences(sumData.extract || "", 3);
-          const url = sumData?.content_urls?.desktop?.page || fallbackUrl;
-          wikiSummaryCache[key] = { extract, url, title: sumData.title || topTitle };
+          wikiSummaryCache[key] = {
+            extract: trimToSentences(sumData.extract || "", 3),
+            url: sumData?.content_urls?.desktop?.page || fallbackUrl,
+            title: sumData.title || topTitle
+          };
         }
       } catch (err) {
-        console.warn("Wiki summary lookup failed:", err);
         wikiSummaryCache[key] = { extract: "", url: fallbackUrl, title: "" };
       } finally {
         wikiFetchInFlight.delete(key);
@@ -1139,20 +1283,10 @@
     }
 
     // =========================================================================
-    // 6. THE TRIVIA API (FILTERED TO U.S. HISTORY) + FIREBASE CACHING
+    // 8. THE TRIVIA API (FILTERED TO U.S. HISTORY) + FIREBASE CACHING
     // =========================================================================
     function getFallbackForDate(dateKey) {
-      let seed = 0;
-      for (let i = 0; i < dateKey.length; i++) {
-        seed = (seed * 31 + dateKey.charCodeAt(i)) >>> 0;
-      }
-      const indices = FALLBACK_QUESTIONS.map((_, i) => i);
-      for (let i = indices.length - 1; i > 0; i--) {
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        const j = Math.floor((seed / 4294967296) * (i + 1));
-        [indices[i], indices[j]] = [indices[j], indices[i]];
-      }
-      return indices.slice(0, 3).map(idx => FALLBACK_QUESTIONS[idx]);
+      return seededPick(FALLBACK_QUESTIONS, 3, dateKey);
     }
 
     async function ensureTodayQuestions(dateKey) {
@@ -1205,9 +1339,7 @@
           const fallbacks = getFallbackForDate(dateKey);
           for (const fb of fallbacks) {
             if (formatted.length >= 3) break;
-            if (!formatted.some(item => item.q === fb.q)) {
-              formatted.push(fb);
-            }
+            if (!formatted.some(item => item.q === fb.q)) formatted.push(fb);
           }
         }
 
@@ -1230,7 +1362,7 @@
     }
 
     // =========================================================================
-    // 7. FIREBASE REAL-TIME SYNC
+    // 9. FIREBASE REAL-TIME SYNC
     // =========================================================================
     function initFirebaseListeners() {
       if (!db) {
@@ -1252,10 +1384,7 @@
             renderQuiz();
           }
         },
-        (err) => {
-          console.error("Firestore questions error:", err);
-          ensureTodayQuestions(getDateKey(0));
-        }
+        () => ensureTodayQuestions(getDateKey(0))
       );
 
       db.collection(COLLECTION).doc(SCORES_DOC).onSnapshot(
@@ -1265,10 +1394,7 @@
           setSyncStatus("live", "Synced live with Firebase");
           renderAll();
         },
-        (err) => {
-          console.error("Firestore scores error:", err);
-          setSyncStatus("err", "Sync issue — check Firestore rules");
-        }
+        () => setSyncStatus("err", "Sync issue — check Firestore rules")
       );
 
       db.collection(COLLECTION).doc(SAVED_DOC).onSnapshot(
@@ -1276,9 +1402,15 @@
           savedFacts = doc.exists ? (doc.data().items || []) : [];
           localStorage.setItem("bkh_saved_cache", JSON.stringify(savedFacts));
           renderSavedUI();
-        },
-        (err) => {
-          console.error("Firestore saved error:", err);
+        }
+      );
+
+      db.collection(COLLECTION).doc(TIMELINE_DOC).onSnapshot(
+        (doc) => {
+          timelineProgress = doc.exists ? (doc.data().weeks || {}) : {};
+          localStorage.setItem("bkh_timeline_cache", JSON.stringify(timelineProgress));
+          initDraftTimelineOrder();
+          renderTimeline();
         }
       );
     }
@@ -1317,7 +1449,6 @@
             { merge: true }
           );
         } catch (err) {
-          console.error("Failed to save answer:", err);
           setSyncStatus("err", "Could not sync answer");
         }
       }
@@ -1346,7 +1477,7 @@
     }
 
     // =========================================================================
-    // 8. STATS, WEEKLY WINNERS & RENDERING
+    // 10. STATS, WEEKLY WINNERS, PASSPORT STAMPS & RENDERING
     // =========================================================================
     function computeWeeklyResults() {
       const currentWeekStart = getWeekStartKey(getDateKey(0));
@@ -1354,9 +1485,7 @@
 
       Object.keys(quizHistory).forEach(dayKey => {
         const wKey = getWeekStartKey(dayKey);
-        if (!weekBuckets[wKey]) {
-          weekBuckets[wKey] = { Boppa: 0, Grandma: 0, Matt: 0 };
-        }
+        if (!weekBuckets[wKey]) weekBuckets[wKey] = { Boppa: 0, Grandma: 0, Matt: 0 };
         PLAYERS.forEach(p => {
           const rec = quizHistory[dayKey]?.[p];
           if (rec) weekBuckets[wKey][p] += rec.score || 0;
@@ -1385,6 +1514,8 @@
       let totalAnswered = 0;
       let perfectDays = 0;
       let streak = 0;
+      let bestStreak = 0;
+      let runningStreak = 0;
 
       Object.keys(quizHistory).sort().forEach(day => {
         const rec = quizHistory[day]?.[player];
@@ -1392,14 +1523,18 @@
           totalCorrect += rec.score || 0;
           totalAnswered += Object.keys(rec.answers || {}).length;
           if (rec.completed && rec.score === 3) perfectDays++;
+          if (rec.completed) {
+            runningStreak++;
+            if (runningStreak > bestStreak) bestStreak = runningStreak;
+          } else {
+            runningStreak = 0;
+          }
         }
       });
 
       let d = new Date();
       let todayRec = quizHistory[getDateKey(0)]?.[player];
-      if (!todayRec || !todayRec.completed) {
-        d.setDate(d.getDate() - 1);
-      }
+      if (!todayRec || !todayRec.completed) d.setDate(d.getDate() - 1);
       for (let i = 0; i < 365; i++) {
         const key = toDateKey(d);
         if (quizHistory[key]?.[player]?.completed) {
@@ -1410,7 +1545,25 @@
         }
       }
 
-      return { totalCorrect, totalAnswered, perfectDays, streak };
+      const timelinePerfects = Object.values(timelineProgress).filter(w => w?.[player]?.perfect).length;
+      const savedByPlayer = savedFacts.filter(f => f.savedBy === player).length;
+
+      return { totalCorrect, totalAnswered, perfectDays, streak, bestStreak, timelinePerfects, savedByPlayer };
+    }
+
+    function computePassportBadges(player) {
+      const s = computePlayerStats(player);
+      const { trophies } = computeWeeklyResults();
+      return [
+        { icon: "🇺🇸", title: "First Step", desc: "Answer your first U.S. history question", unlocked: s.totalAnswered >= 1 },
+        { icon: "🎯", title: "3/3 Sweep", desc: "Score a perfect 3/3 on a daily quiz", unlocked: s.perfectDays >= 1 },
+        { icon: "🔥", title: "7-Day Streak", desc: "Complete 7 daily quizzes in a row", unlocked: s.bestStreak >= 7 },
+        { icon: "📚", title: "History Buff", desc: "Get 10 U.S. history questions right", unlocked: s.totalCorrect >= 10 },
+        { icon: "🦅", title: "American Scholar", desc: "Get 25 U.S. history questions right", unlocked: s.totalCorrect >= 25 },
+        { icon: "⏳", title: "Timeline Master", desc: "Get 4/4 on the weekly Timeline challenge", unlocked: s.timelinePerfects >= 1 },
+        { icon: "⭐", title: "Fact Collector", desc: "Save 3 facts to talk about later", unlocked: s.savedByPlayer >= 3 },
+        { icon: "🏆", title: "Weekly Champion", desc: "Win a weekly Trophy Case crown", unlocked: trophies[player] >= 1 }
+      ];
     }
 
     function renderLeaderboard() {
@@ -1513,9 +1666,7 @@
         let expHtml = "";
         if (isAnswered) {
           const wiki = wikiSummaryCache[q.id];
-          if (!wiki && !wikiFetchInFlight.has(q.id)) {
-            fetchWikiContextForQuestion(q);
-          }
+          if (!wiki && !wikiFetchInFlight.has(q.id)) fetchWikiContextForQuestion(q);
 
           let wikiSection = "";
           if (wiki) {
@@ -1590,9 +1741,7 @@
 
     function nextRandomFact() {
       let next = Math.floor(Math.random() * US_FACTS.length);
-      if (next === currentFactIdx && US_FACTS.length > 1) {
-        next = (next + 1) % US_FACTS.length;
-      }
+      if (next === currentFactIdx && US_FACTS.length > 1) next = (next + 1) % US_FACTS.length;
       currentFactIdx = next;
       renderFact();
     }
@@ -1640,13 +1789,21 @@
     }
 
     // =========================================================================
-    // 9. WIKIMEDIA "ON THIS DAY" LIVE API (STRICTLY U.S. HISTORY ONLY)
+    // 11. WIKIMEDIA "ON THIS DAY" (U.S. History + Archival Thumbnails)
     // =========================================================================
     function switchOtdTab(tab) {
       currentOtdTab = tab;
       document.getElementById("tabEvents").classList.toggle("active", tab === "events");
       document.getElementById("tabBirths").classList.toggle("active", tab === "births");
       renderOnThisDay();
+    }
+
+    function pickBestThumbnail(pages) {
+      if (!Array.isArray(pages)) return "";
+      for (const p of pages) {
+        if (p?.thumbnail?.source) return p.thumbnail.source;
+      }
+      return "";
     }
 
     async function loadOnThisDay() {
@@ -1656,7 +1813,6 @@
       const now = new Date();
       const mm = String(now.getMonth() + 1).padStart(2, "0");
       const dd = String(now.getDate()).padStart(2, "0");
-      // Using /events/ instead of /selected/ gives a much larger pool to filter for U.S. History
       const eventsUrl = `https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/events/${mm}/${dd}`;
       const birthsUrl = `https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/births/${mm}/${dd}`;
 
@@ -1665,27 +1821,27 @@
         if (!evRes.ok) throw new Error("Wikimedia events fetch failed");
 
         const evData = await evRes.json();
-        const events = evData.events || [];
-        const usEventsOnly = events.filter(e => US_HISTORY_REGEX.test(e.text));
+        const usEventsOnly = (evData.events || []).filter(e => US_HISTORY_REGEX.test(e.text));
 
         onThisDayEvents = usEventsOnly.slice(0, 6).map((e, i) => ({
           id: `otd_ev_${mm}_${dd}_${e.year}_${i}`,
           year: e.year,
           text: e.text,
           link: e.pages?.[0]?.content_urls?.desktop?.page || "",
+          thumb: pickBestThumbnail(e.pages),
           label: `On This Day (U.S.) · ${e.year}`
         }));
 
         if (biRes.ok) {
           const biData = await biRes.json();
-          const births = biData.births || [];
-          const usBirthsOnly = births.filter(b => US_HISTORY_REGEX.test(b.text));
+          const usBirthsOnly = (biData.births || []).filter(b => US_HISTORY_REGEX.test(b.text));
 
           onThisDayBirths = usBirthsOnly.slice(0, 6).map((b, i) => ({
             id: `otd_bi_${mm}_${dd}_${b.year}_${i}`,
             year: b.year,
             text: b.text,
             link: b.pages?.[0]?.content_urls?.desktop?.page || "",
+            thumb: pickBestThumbnail(b.pages),
             label: `Born Today (U.S.) · ${b.year}`
           }));
         }
@@ -1717,6 +1873,7 @@
         return `
           <div class="history-item">
             <div class="history-year">${ev.year}</div>
+            ${ev.thumb ? `<img class="history-thumb" src="${ev.thumb}" alt="Archival image for ${ev.year}" loading="lazy" />` : ""}
             <div class="history-body">
               <div class="history-text">${ev.text}</div>
               ${ev.link ? `<a class="history-link" href="${ev.link}" target="_blank" rel="noopener">Tell me more on Wikipedia →</a>` : ""}
@@ -1730,17 +1887,48 @@
     }
 
     // =========================================================================
-    // 10. MODALS (Saved Facts, Trophy Case, Yesterday's Recap)
+    // 12. MODALS (Saved, Trophy Case & Passport, Review Missed, Yesterday)
     // =========================================================================
     function openSavedModal() {
       renderSavedUI();
       document.getElementById("savedModal").classList.add("open");
     }
 
-    function openTrophyModal() {
-      const { pastWeeks, trophies } = computeWeeklyResults();
-      const body = document.getElementById("trophyModalBody");
+    function switchTrophyModalTab(tab) {
+      currentTrophyTab = tab;
+      document.getElementById("tabTrophies").classList.toggle("active", tab === "trophies");
+      document.getElementById("tabPassport").classList.toggle("active", tab === "passport");
+      renderTrophyModalContent();
+    }
 
+    function openTrophyModal(initialTab = "trophies") {
+      switchTrophyModalTab(initialTab);
+      document.getElementById("trophyModal").classList.add("open");
+    }
+
+    function renderTrophyModalContent() {
+      const body = document.getElementById("trophyModalBody");
+      if (currentTrophyTab === "passport") {
+        const badges = computePassportBadges(currentPlayer);
+        const unlockedCount = badges.filter(b => b.unlocked).length;
+        body.innerHTML = `
+          <div style="text-align:center;font-size:0.9rem;color:var(--muted);margin-bottom:4px;">
+            ${PLAYER_EMOJI[currentPlayer]} <strong>${currentPlayer}'s Passport:</strong> ${unlockedCount} of ${badges.length} stamps unlocked
+          </div>
+          <div class="passport-grid">
+            ${badges.map(b => `
+              <div class="stamp-card ${b.unlocked ? "unlocked" : ""}">
+                <div class="stamp-icon">${b.icon}</div>
+                <div class="stamp-title">${b.title}</div>
+                <div class="stamp-desc">${b.desc}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      const { pastWeeks, trophies } = computeWeeklyResults();
       const summaryHtml = `
         <div class="trophy-summary">
           ${PLAYERS.map(p => `
@@ -1770,8 +1958,46 @@
           `;
         }).join("");
       }
+    }
 
-      document.getElementById("trophyModal").classList.add("open");
+    function openMissedModal() {
+      const currentWeekStart = getWeekStartKey(getDateKey(0));
+      const body = document.getElementById("missedModalBody");
+      const missedItems = [];
+
+      Object.keys(quizHistory).sort().reverse().forEach(dayKey => {
+        if (dayKey < currentWeekStart) return;
+        const qs = dailyQuestions[dayKey] || [];
+        const dayRec = quizHistory[dayKey]?.[currentPlayer];
+        if (!dayRec || !dayRec.answers) return;
+
+        qs.forEach((q, idx) => {
+          const chosen = dayRec.answers[idx];
+          if (chosen !== undefined && chosen !== q.answer) {
+            missedItems.push({ dayKey, q, chosen });
+          }
+        });
+      });
+
+      if (!missedItems.length) {
+        body.innerHTML = `<div class="empty-state">No missed questions for ${currentPlayer} so far this week—nice job!</div>`;
+      } else {
+        body.innerHTML = `
+          <div style="font-size:0.88rem;color:var(--muted);">
+            Showing ${missedItems.length} question${missedItems.length > 1 ? "s" : ""} <strong>${currentPlayer}</strong> missed this week:
+          </div>
+          ${missedItems.map(item => `
+            <div class="saved-item">
+              <div class="saved-meta"><strong>${item.dayKey} · ${item.q.category}</strong></div>
+              <div style="font-weight:600;color:var(--navy);margin-bottom:6px;">${escapeHtml(item.q.q)}</div>
+              <div style="color:var(--red);font-size:0.88rem;">You picked: ${escapeHtml(item.q.options[item.chosen])}</div>
+              <div style="color:var(--green);font-weight:600;font-size:0.9rem;margin-top:2px;">✓ Correct answer: ${escapeHtml(item.q.options[item.q.answer])}</div>
+            </div>
+          `).join("")}
+        `;
+      }
+
+      document.getElementById("missedModal").classList.add("open");
     }
 
     function openYesterdayModal() {
@@ -1804,22 +2030,18 @@
       document.getElementById("yesterdayModal").classList.add("open");
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    function closeModalOnBackdrop(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
 
     function renderAll() {
       renderLeaderboard();
       renderQuiz();
+      renderTimeline();
       renderSavedUI();
     }
 
     // =========================================================================
-    // 11. BOOTSTRAP
+    // 13. BOOTSTRAP
     // =========================================================================
     document.getElementById("headerDate").textContent = formatDisplayDate();
     document.documentElement.style.setProperty("--font-scale", textScale);
@@ -1831,6 +2053,8 @@
       if (cachedSaved) savedFacts = JSON.parse(cachedSaved);
       const cachedQuestions = localStorage.getItem("bkh_questions_cache");
       if (cachedQuestions) dailyQuestions = JSON.parse(cachedQuestions);
+      const cachedTimeline = localStorage.getItem("bkh_timeline_cache");
+      if (cachedTimeline) timelineProgress = JSON.parse(cachedTimeline);
     } catch (_) {}
 
     currentFactIdx = Math.floor(new Date().getDate() % US_FACTS.length);
