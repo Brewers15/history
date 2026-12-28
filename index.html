@@ -265,6 +265,20 @@
       font-weight: 700;
       color: var(--navy);
       line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bonus-pill {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--gold);
+      color: #141c2f;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
     }
 
     .today-status { font-size: 0.85rem; color: var(--muted); margin-top: 2px; margin-bottom: 12px; }
@@ -367,6 +381,7 @@
     }
 
     .tag-api { background: #e3ecf7; color: #1e4273; }
+    .tag-hard { background: #f8e3e3; color: #8c2323; }
 
     .question-box {
       background: var(--bg);
@@ -377,6 +392,14 @@
     }
 
     .question-box:last-child { margin-bottom: 0; }
+
+    .question-box.bonus-box {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #fffaf0 0%, #f5e8c7 100%);
+      border: 2px solid var(--gold);
+      box-shadow: 0 6px 18px rgba(184, 138, 50, 0.16);
+    }
+
     .question-text { font-size: 1.08rem; font-weight: 600; color: var(--navy); margin: 8px 0 14px; }
     .options { display: grid; gap: 9px; }
 
@@ -445,6 +468,19 @@
       border-radius: 12px;
       padding: 16px 18px;
       margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bonus-unlock-card {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #fffaf0 0%, #f5e6c4 100%);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -764,13 +800,14 @@
         <div class="tag" id="quizStatusTag">0 / 3 Answered</div>
       </div>
       <div class="quiz-meta">
-        <span>Same 3 American history questions for Boppa, Grandma &amp; Matt. Filtered from The Trivia API &amp; synced via Firebase.</span>
+        <span>Same 3 American history questions for Boppa, Grandma &amp; Matt. Go <strong>3/3</strong> to unlock a <strong>Bonus Hard Question (+1 pt)</strong>!</span>
         <span class="tag tag-api" id="quizSourceTag">Loading...</span>
       </div>
       <div id="quizContainer">
         <div class="empty-state">Loading today's U.S. history quiz...</div>
       </div>
       <div id="quizSummary"></div>
+      <div id="bonusContainer"></div>
     </section>
 
     <!-- Weekly Timeline Mini-Game: Put These in Order -->
@@ -932,6 +969,7 @@
     const SCORES_DOC = "quiz_history";
     const SAVED_DOC = "saved_facts";
     const QUESTIONS_DOC = "daily_questions";
+    const BONUS_DOC = "daily_bonus";
     const TIMELINE_DOC = "timeline_progress";
 
     // =========================================================================
@@ -947,6 +985,16 @@
       { id: "fb7", category: "U.S. History", q: "Which battle is widely considered the turning point of the American Civil War in 1863?", options: ["Antietam", "Bull Run", "Gettysburg", "Shiloh"], answer: 2, exp: "The Union victory at Gettysburg in July 1863 ended Lee's invasion of the North." },
       { id: "fb8", category: "U.S. History", q: "What major canal opened in 1914, connecting the Atlantic and Pacific Oceans?", options: ["Suez Canal", "Erie Canal", "Panama Canal", "Welland Canal"], answer: 2, exp: "The Panama Canal opened in August 1914, built and controlled by the U.S. for decades." },
       { id: "fb9", category: "U.S. History", q: "Which U.S. President established the Interstate Highway System in 1956?", options: ["Harry Truman", "Dwight D. Eisenhower", "John F. Kennedy", "Lyndon B. Johnson"], answer: 1, exp: "President Eisenhower signed the Federal-Aid Highway Act of 1956." }
+    ];
+
+    // Tough U.S. History offline backups for the Bonus Hard Question
+    const FALLBACK_HARD_QUESTIONS = [
+      { id: "fbh1", category: "Bonus · Hard", q: "Which U.S. Vice President served under both John Quincy Adams and Andrew Jackson before resigning in 1832?", options: ["Martin Van Buren", "John C. Calhoun", "Richard Mentor Johnson", "George Clinton"], answer: 1, exp: "John C. Calhoun resigned over the Nullification Crisis and later returned to the Senate." },
+      { id: "fbh2", category: "Bonus · Hard", q: "What was the name of the 1848 treaty that ended the Mexican-American War?", options: ["Treaty of Ghent", "Adams-Onís Treaty", "Treaty of Guadalupe Hidalgo", "Webster-Ashburton Treaty"], answer: 2, exp: "Signed in February 1848, it ceded much of the American Southwest to the United States." },
+      { id: "fbh3", category: "Bonus · Hard", q: "Which 1794 uprising in western Pennsylvania tested the new federal government's authority to collect taxes?", options: ["Shays' Rebellion", "Whiskey Rebellion", "Fries's Rebellion", "Bacon's Rebellion"], answer: 1, exp: "President George Washington personally led militia forces to suppress the Whiskey Rebellion." },
+      { id: "fbh4", category: "Bonus · Hard", q: "Who was the sole Supreme Court justice to dissent in the landmark 1896 Plessy v. Ferguson decision?", options: ["Oliver Wendell Holmes Jr.", "John Marshall Harlan", "Melville Fuller", "Louis Brandeis"], answer: 1, exp: "Justice John Marshall Harlan wrote that 'our Constitution is color-blind.'" },
+      { id: "fbh5", category: "Bonus · Hard", q: "Which 1917 telegram proposed a military alliance between Germany and Mexico if the U.S. entered World War I?", options: ["Ems Dispatch", "Zimmermann Telegram", "De Lôme Letter", "Roosevelt Corollary"], answer: 1, exp: "British intelligence intercepted the Zimmermann Telegram, helping turn U.S. public opinion toward war." },
+      { id: "fbh6", category: "Bonus · Hard", q: "What 1823 foreign policy declaration warned European powers against further colonization in the Americas?", options: ["Open Door Policy", "Monroe Doctrine", "Marshall Plan", "Truman Doctrine"], answer: 1, exp: "Drafted largely by John Quincy Adams, it became a cornerstone of U.S. foreign policy." }
     ];
 
     // =========================================================================
@@ -1004,8 +1052,9 @@
     let textScale = parseFloat(localStorage.getItem("bkh_scale") || "1");
     let quizHistory = {};
     let dailyQuestions = {};
+    let dailyBonus = {}; // { "YYYY-MM-DD": { id, category, q, options, answer, exp } }
     let savedFacts = [];
-    let timelineProgress = {}; // { "YYYY-MM-DD": { Boppa: { order: [...ids], submitted: bool, correctCount: num } } }
+    let timelineProgress = {};
     let draftTimelineOrder = [];
     let currentFactIdx = 0;
     let onThisDayEvents = [];
@@ -1013,6 +1062,8 @@
     let currentOtdTab = "events";
     let currentTrophyTab = "trophies";
     let isFetchingTodayQuestions = false;
+    let isFetchingBonusQuestion = false;
+    let bonusRevealedForSession = {}; // { "YYYY-MM-DD_Player": true }
     const wikiSummaryCache = {};
     const wikiFetchInFlight = new Set();
 
@@ -1113,6 +1164,11 @@
       renderAll();
     }
 
+    function getTotalDayPoints(rec) {
+      if (!rec) return 0;
+      return (rec.score || 0) + (rec.bonusCorrect ? 1 : 0);
+    }
+
     // =========================================================================
     // 6. WEEKLY TIMELINE MINI-GAME ("PUT THESE IN ORDER")
     // =========================================================================
@@ -1186,11 +1242,7 @@
       const statusTag = document.getElementById("timelineStatusTag");
       const actionsEl = document.getElementById("timelineActions");
 
-      if (submitted) {
-        statusTag.textContent = `${savedRec.correctCount} / 4 Correct`;
-      } else {
-        statusTag.textContent = "Earliest → Latest";
-      }
+      statusTag.textContent = submitted ? `${savedRec.correctCount} / 4 Correct` : "Earliest → Latest";
 
       listEl.innerHTML = orderToShow.map((id, idx) => {
         const ev = eventMap[id];
@@ -1236,7 +1288,7 @@
     }
 
     // =========================================================================
-    // 7. LIVE WIKIPEDIA SUMMARY LOOKUP (For answered quiz questions)
+    // 7. LIVE WIKIPEDIA SUMMARY LOOKUP (For answered quiz & bonus questions)
     // =========================================================================
     function trimToSentences(text, maxSentences = 3) {
       if (!text) return "";
@@ -1283,10 +1335,14 @@
     }
 
     // =========================================================================
-    // 8. THE TRIVIA API (FILTERED TO U.S. HISTORY) + FIREBASE CACHING
+    // 8. THE TRIVIA API (DAILY U.S. + BONUS HARD QUESTION) + FIREBASE CACHING
     // =========================================================================
     function getFallbackForDate(dateKey) {
       return seededPick(FALLBACK_QUESTIONS, 3, dateKey);
+    }
+
+    function getHardFallbackForDate(dateKey) {
+      return seededPick(FALLBACK_HARD_QUESTIONS, 1, `hard_${dateKey}`)[0];
     }
 
     async function ensureTodayQuestions(dateKey) {
@@ -1361,6 +1417,73 @@
       }
     }
 
+    async function unlockBonusQuestion(dateKey) {
+      bonusRevealedForSession[`${dateKey}_${currentPlayer}`] = true;
+
+      if (dailyBonus[dateKey]) {
+        renderQuiz();
+        return;
+      }
+      if (isFetchingBonusQuestion) return;
+      isFetchingBonusQuestion = true;
+      renderQuiz();
+
+      try {
+        if (db) {
+          const snap = await db.collection(COLLECTION).doc(BONUS_DOC).get();
+          const existing = snap.exists ? (snap.data().days || {}) : {};
+          if (existing[dateKey]) {
+            dailyBonus = existing;
+            localStorage.setItem("bkh_bonus_cache", JSON.stringify(dailyBonus));
+            isFetchingBonusQuestion = false;
+            renderQuiz();
+            return;
+          }
+        }
+
+        const apiUrl = "https://the-trivia-api.com/v2/questions?categories=history&limit=50&difficulties=hard&region=US";
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error("Bonus Trivia API failed");
+        const rawQs = await res.json();
+
+        const usHard = rawQs.filter(item =>
+          US_HISTORY_REGEX.test(item.question.text) || US_HISTORY_REGEX.test(item.correctAnswer)
+        );
+
+        let bonusQ;
+        if (usHard.length > 0) {
+          const item = usHard[0];
+          const allOptions = shuffleArray([item.correctAnswer, ...item.incorrectAnswers]);
+          bonusQ = {
+            id: item.id || `bonus_${dateKey}`,
+            category: "Bonus · Hard",
+            q: item.question.text,
+            options: allOptions,
+            answer: allOptions.indexOf(item.correctAnswer),
+            exp: `The correct answer is ${item.correctAnswer}.`
+          };
+        } else {
+          bonusQ = getHardFallbackForDate(dateKey);
+        }
+
+        dailyBonus[dateKey] = bonusQ;
+        localStorage.setItem("bkh_bonus_cache", JSON.stringify(dailyBonus));
+
+        if (db) {
+          await db.collection(COLLECTION).doc(BONUS_DOC).set(
+            { days: { [dateKey]: bonusQ } },
+            { merge: true }
+          );
+        }
+      } catch (err) {
+        console.warn("Using offline hard bonus question:", err);
+        dailyBonus[dateKey] = getHardFallbackForDate(dateKey);
+      } finally {
+        isFetchingBonusQuestion = false;
+        renderQuiz();
+      }
+    }
+
     // =========================================================================
     // 9. FIREBASE REAL-TIME SYNC
     // =========================================================================
@@ -1385,6 +1508,16 @@
           }
         },
         () => ensureTodayQuestions(getDateKey(0))
+      );
+
+      db.collection(COLLECTION).doc(BONUS_DOC).onSnapshot(
+        (doc) => {
+          if (doc.exists) {
+            dailyBonus = doc.data().days || {};
+            localStorage.setItem("bkh_bonus_cache", JSON.stringify(dailyBonus));
+            renderQuiz();
+          }
+        }
       );
 
       db.collection(COLLECTION).doc(SCORES_DOC).onSnapshot(
@@ -1454,6 +1587,32 @@
       }
     }
 
+    async function saveBonusAnswer(dateKey, optionIndex) {
+      const bq = dailyBonus[dateKey];
+      if (!bq) return;
+
+      const playerRec = quizHistory[dateKey]?.[currentPlayer];
+      if (!playerRec || playerRec.bonusAnswer !== undefined) return;
+
+      playerRec.bonusAnswer = optionIndex;
+      playerRec.bonusCorrect = optionIndex === bq.answer;
+      playerRec.updatedAt = new Date().toISOString();
+
+      renderAll();
+      fetchWikiContextForQuestion(bq);
+
+      if (db) {
+        try {
+          await db.collection(COLLECTION).doc(SCORES_DOC).set(
+            { days: quizHistory },
+            { merge: true }
+          );
+        } catch (err) {
+          setSyncStatus("err", "Could not sync bonus answer");
+        }
+      }
+    }
+
     async function toggleSavedFact(item) {
       const idx = savedFacts.findIndex(f => f.id === item.id);
       if (idx >= 0) {
@@ -1488,7 +1647,7 @@
         if (!weekBuckets[wKey]) weekBuckets[wKey] = { Boppa: 0, Grandma: 0, Matt: 0 };
         PLAYERS.forEach(p => {
           const rec = quizHistory[dayKey]?.[p];
-          if (rec) weekBuckets[wKey][p] += rec.score || 0;
+          if (rec) weekBuckets[wKey][p] += getTotalDayPoints(rec);
         });
       });
 
@@ -1513,6 +1672,7 @@
       let totalCorrect = 0;
       let totalAnswered = 0;
       let perfectDays = 0;
+      let bonusWins = 0;
       let streak = 0;
       let bestStreak = 0;
       let runningStreak = 0;
@@ -1520,9 +1680,10 @@
       Object.keys(quizHistory).sort().forEach(day => {
         const rec = quizHistory[day]?.[player];
         if (rec) {
-          totalCorrect += rec.score || 0;
+          totalCorrect += getTotalDayPoints(rec);
           totalAnswered += Object.keys(rec.answers || {}).length;
           if (rec.completed && rec.score === 3) perfectDays++;
+          if (rec.bonusCorrect) bonusWins++;
           if (rec.completed) {
             runningStreak++;
             if (runningStreak > bestStreak) bestStreak = runningStreak;
@@ -1548,7 +1709,7 @@
       const timelinePerfects = Object.values(timelineProgress).filter(w => w?.[player]?.perfect).length;
       const savedByPlayer = savedFacts.filter(f => f.savedBy === player).length;
 
-      return { totalCorrect, totalAnswered, perfectDays, streak, bestStreak, timelinePerfects, savedByPlayer };
+      return { totalCorrect, totalAnswered, perfectDays, bonusWins, streak, bestStreak, timelinePerfects, savedByPlayer };
     }
 
     function computePassportBadges(player) {
@@ -1557,11 +1718,11 @@
       return [
         { icon: "🇺🇸", title: "First Step", desc: "Answer your first U.S. history question", unlocked: s.totalAnswered >= 1 },
         { icon: "🎯", title: "3/3 Sweep", desc: "Score a perfect 3/3 on a daily quiz", unlocked: s.perfectDays >= 1 },
+        { icon: "🌟", title: "Bonus Brain", desc: "Nail a Bonus Hard Question (+1 pt)", unlocked: s.bonusWins >= 1 },
         { icon: "🔥", title: "7-Day Streak", desc: "Complete 7 daily quizzes in a row", unlocked: s.bestStreak >= 7 },
-        { icon: "📚", title: "History Buff", desc: "Get 10 U.S. history questions right", unlocked: s.totalCorrect >= 10 },
-        { icon: "🦅", title: "American Scholar", desc: "Get 25 U.S. history questions right", unlocked: s.totalCorrect >= 25 },
+        { icon: "📚", title: "History Buff", desc: "Earn 10 total U.S. history points", unlocked: s.totalCorrect >= 10 },
+        { icon: "🦅", title: "American Scholar", desc: "Earn 25 total U.S. history points", unlocked: s.totalCorrect >= 25 },
         { icon: "⏳", title: "Timeline Master", desc: "Get 4/4 on the weekly Timeline challenge", unlocked: s.timelinePerfects >= 1 },
-        { icon: "⭐", title: "Fact Collector", desc: "Save 3 facts to talk about later", unlocked: s.savedByPlayer >= 3 },
         { icon: "🏆", title: "Weekly Champion", desc: "Win a weekly Trophy Case crown", unlocked: trophies[player] >= 1 }
       ];
     }
@@ -1580,8 +1741,11 @@
         const wkPts = weekly.currentWeekScores[p];
         const ansCount = rec ? Object.keys(rec.answers || {}).length : 0;
         const scoreText = rec && ansCount > 0 ? `${rec.score} / 3` : "—";
+        const bonusBadge = rec?.bonusCorrect ? `<span class="bonus-pill">+1★ Bonus</span>` : "";
         const statusText = rec?.completed
-          ? "✅ Completed today"
+          ? (rec.bonusAnswer !== undefined
+              ? (rec.bonusCorrect ? "🌟 Completed + nailed bonus!" : "✅ Completed (bonus missed)")
+              : "✅ Completed today")
           : ansCount > 0
             ? `In progress (${ansCount}/3)`
             : `⏳ Waiting on ${p}`;
@@ -1598,7 +1762,7 @@
               <span>${PLAYER_EMOJI[p]} ${p}</span>
               ${isWeekLeader ? '<span class="tag">👑 Week Leader</span>' : ''}
             </div>
-            <div class="today-score">${scoreText}</div>
+            <div class="today-score">${scoreText} ${bonusBadge}</div>
             <div class="today-status">${statusText}</div>
             <div class="mini-stats">
               <span><strong>${wkPts}</strong> this wk</span>
@@ -1623,14 +1787,38 @@
       `;
     }
 
+    function renderWikiBlock(q) {
+      const wiki = wikiSummaryCache[q.id];
+      if (!wiki && !wikiFetchInFlight.has(q.id)) fetchWikiContextForQuestion(q);
+
+      if (wiki) {
+        if (wiki.extract) {
+          return `
+            <div class="wiki-snippet">
+              <div>${escapeHtml(wiki.extract)}</div>
+              <a class="history-link" href="${wiki.url}" target="_blank" rel="noopener">Read more on Wikipedia →</a>
+            </div>
+          `;
+        }
+        return `
+          <div class="wiki-snippet">
+            <a class="history-link" href="${wiki.url}" target="_blank" rel="noopener">Look up "${escapeHtml(q.options[q.answer])}" on Wikipedia →</a>
+          </div>
+        `;
+      }
+      return `<div class="wiki-snippet-loading">Loading more facts from Wikipedia...</div>`;
+    }
+
     function renderQuiz() {
       const todayKey = getDateKey(0);
       const qs = dailyQuestions[todayKey] || [];
       const container = document.getElementById("quizContainer");
       const sourceTag = document.getElementById("quizSourceTag");
+      const bonusContainer = document.getElementById("bonusContainer");
 
       if (!qs.length) {
         container.innerHTML = '<div class="empty-state">Loading today\'s U.S. history quiz...</div>';
+        bonusContainer.innerHTML = "";
         return;
       }
 
@@ -1665,33 +1853,10 @@
 
         let expHtml = "";
         if (isAnswered) {
-          const wiki = wikiSummaryCache[q.id];
-          if (!wiki && !wikiFetchInFlight.has(q.id)) fetchWikiContextForQuestion(q);
-
-          let wikiSection = "";
-          if (wiki) {
-            if (wiki.extract) {
-              wikiSection = `
-                <div class="wiki-snippet">
-                  <div>${escapeHtml(wiki.extract)}</div>
-                  <a class="history-link" href="${wiki.url}" target="_blank" rel="noopener">Read more on Wikipedia →</a>
-                </div>
-              `;
-            } else {
-              wikiSection = `
-                <div class="wiki-snippet">
-                  <a class="history-link" href="${wiki.url}" target="_blank" rel="noopener">Look up "${escapeHtml(q.options[q.answer])}" on Wikipedia →</a>
-                </div>
-              `;
-            }
-          } else {
-            wikiSection = `<div class="wiki-snippet-loading">Loading more facts from Wikipedia...</div>`;
-          }
-
           expHtml = `
             <div class="explanation">
               <div><strong>${userAns === q.answer ? "Correct!" : "Good guess!"}</strong> ${escapeHtml(q.exp)}</div>
-              ${wikiSection}
+              ${renderWikiBlock(q)}
             </div>
           `;
         }
@@ -1711,13 +1876,15 @@
         const others = PLAYERS.filter(p => p !== currentPlayer);
         const othersText = others.map(p => {
           const oRec = quizHistory[todayKey]?.[p];
-          return oRec?.completed ? `${p}: ${oRec.score}/3` : `${p}: waiting`;
+          if (!oRec?.completed) return `${p}: waiting`;
+          return `${p}: ${oRec.score}/3${oRec.bonusCorrect ? " +1★" : ""}`;
         }).join("  ·  ");
 
+        const totalLine = rec.bonusCorrect ? `${rec.score}/3 + 1 Bonus = 4 pts!` : `${rec.score} / 3 today!`;
         summary.innerHTML = `
           <div class="quiz-banner">
             <div>
-              <div class="serif" style="font-size:1.25rem;">You scored ${rec.score} / 3 today!</div>
+              <div class="serif" style="font-size:1.25rem;">You scored ${totalLine}</div>
               <div style="font-size:0.9rem;color:#d8c8a4;margin-top:2px;">${othersText}</div>
             </div>
             <span class="tag" style="background:var(--gold);color:#141c2f;">Locked &amp; Synced</span>
@@ -1725,6 +1892,67 @@
         `;
       } else {
         summary.innerHTML = "";
+      }
+
+      // Bonus Hard Question Section (unlocked when player gets 3/3)
+      if (rec.completed && rec.score === 3) {
+        const bq = dailyBonus[todayKey];
+        const hasAnsweredBonus = rec.bonusAnswer !== undefined;
+        const isRevealed = hasAnsweredBonus || bonusRevealedForSession[`${todayKey}_${currentPlayer}`];
+
+        if (!isRevealed) {
+          bonusContainer.innerHTML = `
+            <div class="bonus-unlock-card">
+              <div>
+                <div class="card-kicker" style="color:#70500f;">Perfect 3/3 Unlocked!</div>
+                <div class="serif" style="font-size:1.22rem;color:var(--navy);">Ready for a Bonus Hard Question?</div>
+                <div style="font-size:0.88rem;color:#5c4b26;">Worth <strong>+1 extra point</strong>. Missing it won't hurt your 3/3 or streak.</div>
+              </div>
+              <button class="btn btn-gold" onclick="unlockBonusQuestion('${todayKey}')">🌟 Unlock Bonus Question (+1 pt)</button>
+            </div>
+          `;
+        } else if (isFetchingBonusQuestion || !bq) {
+          bonusContainer.innerHTML = `
+            <div class="question-box bonus-box">
+              <div class="empty-state" style="padding:14px;">Fetching today's hard U.S. History bonus question...</div>
+            </div>
+          `;
+        } else {
+          const bOpts = bq.options.map((opt, oIdx) => {
+            let cls = "option-btn";
+            if (hasAnsweredBonus) {
+              if (oIdx === bq.answer) cls += " correct";
+              else if (oIdx === rec.bonusAnswer && !rec.bonusCorrect) cls += " wrong";
+            }
+            return `
+              <button class="${cls}" ${hasAnsweredBonus ? "disabled" : ""} onclick="saveBonusAnswer('${todayKey}', ${oIdx})">
+                <span class="option-letter">${letters[oIdx]}</span>
+                <span>${opt}</span>
+              </button>
+            `;
+          }).join("");
+
+          const bExp = hasAnsweredBonus ? `
+            <div class="explanation">
+              <div><strong>${rec.bonusCorrect ? "🌟 Bonus Nailed! +1 Point!" : "Tough one!"}</strong> ${escapeHtml(bq.exp)}</div>
+              ${renderWikiBlock(bq)}
+            </div>
+          ` : "";
+
+          bonusContainer.innerHTML = `
+            <div class="question-box bonus-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                <span class="tag tag-hard">🔥 Bonus · Hard U.S. History</span>
+                <span class="tag">+1 Bonus Point</span>
+              </div>
+              <div class="question-text">${escapeHtml(bq.q)}</div>
+              <div class="options">${bOpts}</div>
+              ${bExp}
+            </div>
+          `;
+        }
+      } else {
+        bonusContainer.innerHTML = "";
       }
     }
 
@@ -2008,9 +2236,11 @@
 
       const scoreSummary = `
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-          ${PLAYERS.map(p => `
-            <span class="tag">${PLAYER_EMOJI[p]} ${p}: ${yData[p]?.completed ? `${yData[p].score}/3` : "Did not finish"}</span>
-          `).join("")}
+          ${PLAYERS.map(p => {
+            const r = yData[p];
+            const txt = r?.completed ? `${r.score}/3${r.bonusCorrect ? " +1★" : ""}` : "Did not finish";
+            return `<span class="tag">${PLAYER_EMOJI[p]} ${p}: ${txt}</span>`;
+          }).join("")}
         </div>
       `;
 
@@ -2053,6 +2283,8 @@
       if (cachedSaved) savedFacts = JSON.parse(cachedSaved);
       const cachedQuestions = localStorage.getItem("bkh_questions_cache");
       if (cachedQuestions) dailyQuestions = JSON.parse(cachedQuestions);
+      const cachedBonus = localStorage.getItem("bkh_bonus_cache");
+      if (cachedBonus) dailyBonus = JSON.parse(cachedBonus);
       const cachedTimeline = localStorage.getItem("bkh_timeline_cache");
       if (cachedTimeline) timelineProgress = JSON.parse(cachedTimeline);
     } catch (_) {}
