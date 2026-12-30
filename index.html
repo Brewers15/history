@@ -963,8 +963,11 @@
     const PLAYERS = ["Boppa", "Grandma", "Matt"];
     const PLAYER_EMOJI = { Boppa: "👴", Grandma: "👵", Matt: "👨" };
 
-    // Broadened U.S. History regex so API pulls return far more unique American history questions
-    const US_HISTORY_REGEX = /\b(united states|u\.s\.|u\.s\.a\.|usa|america|american|americans|president|vice president|congress|senate|house of representatives|supreme court|white house|capitol|pentagon|fbi|cia|constitution|constitutional|civil war|revolutionary war|declaration of independence|gettysburg|pearl harbor|apollo|nasa|new york|washington|lincoln|jefferson|roosevelt|fdr|kennedy|jfk|lbj|eisenhower|truman|reagan|nixon|carter|adams|madison|monroe|jackson|grant|wilson|hoover|coolidge|taft|mckinley|cleveland|harrison|hayes|garfield|arthur|polk|taylor|fillmore|pierce|buchanan|johnson|ford|clinton|bush|obama|virginia|texas|california|alaska|hawaii|chicago|boston|philadelphia|los angeles|san francisco|miami|seattle|denver|atlanta|detroit|milwaukee|liberty bell|statue of liberty|ohio|florida|georgia|illinois|michigan|pennsylvania|massachusetts|wisconsin|minnesota|iowa|indiana|kentucky|tennessee|north carolina|south carolina|maryland|new jersey|connecticut|arizona|colorado|oregon|nevada|utah|missouri|louisiana|alabama|mississippi|arkansas|kansas|nebraska|oklahoma|maine|vermont|new hampshire|rhode island|delaware|montana|wyoming|idaho|north dakota|south dakota|new mexico|west virginia|cold war|great depression|new deal|vietnam|watergate|alamo|mayflower|pilgrims|lewis and clark|gold rush|reconstruction|prohibition|manhattan project|union|confederate|confederacy|thirteen colonies|colonial|suffrage|civil rights|bill of rights|federalist|emancipation|yorktown|saratoga|bunker hill|fort sumter|appomattox|shiloh|antietam|bull run|dust bowl|roaring twenties|wall street|ellis island|salem witch|boston tea party|trail of tears|pony express|transcontinental)\b/i;
+    // Tightened U.S. History filter (no bare "president", "senate", "congress", "union")
+    const US_HISTORY_REGEX = /\b(united states|u\.s\.|u\.s\.a\.|usa|america|american|americans|u\.s\. president|american president|white house|capitol|fbi|cia|u\.s\. constitution|civil war|revolutionary war|declaration of independence|gettysburg|pearl harbor|apollo|nasa|new york|washington d\.c\.|george washington|lincoln|jefferson|roosevelt|fdr|kennedy|jfk|lbj|eisenhower|truman|reagan|nixon|carter|adams|madison|monroe|jackson|grant|wilson|hoover|coolidge|taft|mckinley|cleveland|harrison|hayes|garfield|arthur|polk|taylor|fillmore|pierce|buchanan|ford|clinton|obama|virginia|texas|california|alaska|hawaii|chicago|boston|philadelphia|los angeles|san francisco|miami|seattle|denver|atlanta|detroit|milwaukee|liberty bell|statue of liberty|ohio|florida|georgia|illinois|michigan|pennsylvania|massachusetts|wisconsin|minnesota|iowa|indiana|kentucky|tennessee|north carolina|south carolina|maryland|new jersey|connecticut|arizona|colorado|oregon|nevada|utah|missouri|louisiana|alabama|mississippi|arkansas|kansas|nebraska|oklahoma|maine|vermont|new hampshire|rhode island|delaware|montana|wyoming|idaho|north dakota|south dakota|new mexico|west virginia|great depression|new deal|watergate|alamo|mayflower|pilgrims|lewis and clark|gold rush|prohibition|manhattan project|confederate|confederacy|thirteen colonies|bill of rights|emancipation|yorktown|saratoga|bunker hill|fort sumter|appomattox|shiloh|antietam|bull run|dust bowl|roaring twenties|wall street|ellis island|salem witch|boston tea party|trail of tears|pony express|transcontinental)\b/i;
+
+    // Exclude foreign-only questions unless the question explicitly mentions the U.S./America
+    const FOREIGN_COUNTRY_REGEX = /\b(haiti|haitian|france|french|russia|russian|soviet|germany|german|nazi|britain|british|england|english|scotland|ireland|spain|spanish|italy|italian|roman|rome|greece|greek|egypt|egyptian|china|chinese|japan|japanese|india|indian|brazil|argentina|chile|peru|canada|canadian|australia|australian|africa|african|ottoman|persia|viking|aztec|maya|inca)\b/i;
 
     const COLLECTION = "boppa_history";
     const SCORES_DOC = "quiz_history";
@@ -973,8 +976,8 @@
     const BONUS_DOC = "daily_bonus";
     const TIMELINE_DOC = "timeline_progress";
 
-    // One-time reset key for clearing today's (2026-12-30) repeated questions
-    const FORCE_RESET_KEY = "bkh_reset_2026_12_30_v1";
+    // Bumped one-time reset key for clearing today's (2026-12-30) quiz & bonus questions
+    const FORCE_RESET_KEY = "bkh_reset_2026_12_30_v2";
     const FORCE_RESET_DATE = "2026-12-30";
 
     // =========================================================================
@@ -1004,7 +1007,6 @@
       { id: "fb21", category: "U.S. History", q: "Which famous abolitionist escaped slavery and helped dozens more flee via the Underground Railroad?", options: ["Sojourner Truth", "Harriet Tubman", "Susan B. Anthony", "Clara Barton"], answer: 1, exp: "Harriet Tubman made about 13 rescue missions back into the South." }
     ];
 
-    // Expanded tough U.S. History offline backups for the Bonus Hard Question
     const FALLBACK_HARD_QUESTIONS = [
       { id: "fbh1", category: "Bonus · Hard", q: "Which U.S. Vice President served under both John Quincy Adams and Andrew Jackson before resigning in 1832?", options: ["Martin Van Buren", "John C. Calhoun", "Richard Mentor Johnson", "George Clinton"], answer: 1, exp: "John C. Calhoun resigned over the Nullification Crisis and later returned to the Senate." },
       { id: "fbh2", category: "Bonus · Hard", q: "What was the name of the 1848 treaty that ended the Mexican-American War?", options: ["Treaty of Ghent", "Adams-Onís Treaty", "Treaty of Guadalupe Hidalgo", "Webster-Ashburton Treaty"], answer: 2, exp: "Signed in February 1848, it ceded much of the American Southwest to the United States." },
@@ -1166,7 +1168,6 @@
       return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     }
 
-    // Build sets of every question ID and normalized question text used on any day
     function getPreviouslyUsedQuestionSets(excludeDateKey = null) {
       const usedIds = new Set();
       const usedTexts = new Set();
@@ -1218,7 +1219,7 @@
       return (rec.score || 0) + (rec.bonusCorrect ? 1 : 0);
     }
 
-    // One-time reset of today's (2026-12-30) repeated quiz & bonus questions
+    // One-time reset of today's (2026-12-30) quiz & bonus questions
     async function clearTodayOnceIfNeeded() {
       const todayKey = getDateKey(0);
       if (todayKey !== FORCE_RESET_DATE) return false;
@@ -1420,7 +1421,7 @@
     }
 
     // =========================================================================
-    // 8. THE TRIVIA API (DEDUPLICATED U.S. HISTORY) + FIREBASE CACHING
+    // 8. THE TRIVIA API (STRICT U.S. HISTORY + DEDUPLICATED) + FIREBASE CACHING
     // =========================================================================
     function getUnusedFallbackQuestions(bank, count, dateKey, usedIds, usedTexts) {
       const fresh = bank.filter(q =>
@@ -1443,6 +1444,8 @@
           const qText = item?.question?.text || "";
           const norm = normalizeQText(qText);
           if (!US_HISTORY_REGEX.test(qText) && !US_HISTORY_REGEX.test(item.correctAnswer || "")) continue;
+          const mentionsUsExplicitly = /\b(united states|u\.s\.|u\.s\.a\.|usa|america|american)\b/i.test(qText);
+          if (FOREIGN_COUNTRY_REGEX.test(qText) && !mentionsUsExplicitly) continue;
           if (usedIds.has(item.id) || usedTexts.has(norm)) continue;
 
           usedIds.add(item.id);
@@ -1475,7 +1478,6 @@
             renderQuiz();
             return;
           }
-          // Merge existing history so deduplication sees every past day from Firebase
           dailyQuestions = { ...existingDays, ...dailyQuestions };
         }
 
