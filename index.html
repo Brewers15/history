@@ -382,6 +382,8 @@
 
     .tag-api { background: #e3ecf7; color: #1e4273; }
     .tag-hard { background: #f8e3e3; color: #8c2323; }
+    .tag-tf { background: #e4f0e8; color: #1e5b38; }
+    .tag-ba { background: #ece5f7; color: #47287a; }
 
     .question-box {
       background: var(--bg);
@@ -402,6 +404,10 @@
 
     .question-text { font-size: 1.08rem; font-weight: 600; color: var(--navy); margin: 8px 0 14px; }
     .options { display: grid; gap: 9px; }
+
+    .options.two-col {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
 
     .option-btn {
       width: 100%;
@@ -800,7 +806,7 @@
         <div class="tag" id="quizStatusTag">0 / 3 Answered</div>
       </div>
       <div class="quiz-meta">
-        <span>Same 3 American history questions for Boppa, Grandma &amp; Matt. Go <strong>3/3</strong> to unlock a <strong>Bonus Hard Question (+1 pt)</strong>!</span>
+        <span>A daily mix of Multiple Choice, True/False &amp; Before-or-After U.S. history. Go <strong>3/3</strong> to unlock a <strong>Bonus Hard Question (+1 pt)</strong>!</span>
         <span class="tag tag-api" id="quizSourceTag">Loading...</span>
       </div>
       <div id="quizContainer">
@@ -845,7 +851,7 @@
       </div>
     </section>
 
-    <!-- Today in U.S. History (Wikimedia Live API: Events + Notable Births + Archival Thumbnails) -->
+    <!-- Today in U.S. History -->
     <section class="card" aria-labelledby="onThisDayTitle">
       <div class="card-header">
         <div>
@@ -963,11 +969,20 @@
     const PLAYERS = ["Boppa", "Grandma", "Matt"];
     const PLAYER_EMOJI = { Boppa: "👴", Grandma: "👵", Matt: "👨" };
 
-    // Tightened U.S. History filter (no bare "president", "senate", "congress", "union")
+    // Tightened U.S. History filter
     const US_HISTORY_REGEX = /\b(united states|u\.s\.|u\.s\.a\.|usa|america|american|americans|u\.s\. president|american president|white house|capitol|fbi|cia|u\.s\. constitution|civil war|revolutionary war|declaration of independence|gettysburg|pearl harbor|apollo|nasa|new york|washington d\.c\.|george washington|lincoln|jefferson|roosevelt|fdr|kennedy|jfk|lbj|eisenhower|truman|reagan|nixon|carter|adams|madison|monroe|jackson|grant|wilson|hoover|coolidge|taft|mckinley|cleveland|harrison|hayes|garfield|arthur|polk|taylor|fillmore|pierce|buchanan|ford|clinton|obama|virginia|texas|california|alaska|hawaii|chicago|boston|philadelphia|los angeles|san francisco|miami|seattle|denver|atlanta|detroit|milwaukee|liberty bell|statue of liberty|ohio|florida|georgia|illinois|michigan|pennsylvania|massachusetts|wisconsin|minnesota|iowa|indiana|kentucky|tennessee|north carolina|south carolina|maryland|new jersey|connecticut|arizona|colorado|oregon|nevada|utah|missouri|louisiana|alabama|mississippi|arkansas|kansas|nebraska|oklahoma|maine|vermont|new hampshire|rhode island|delaware|montana|wyoming|idaho|north dakota|south dakota|new mexico|west virginia|great depression|new deal|watergate|alamo|mayflower|pilgrims|lewis and clark|gold rush|prohibition|manhattan project|confederate|confederacy|thirteen colonies|bill of rights|emancipation|yorktown|saratoga|bunker hill|fort sumter|appomattox|shiloh|antietam|bull run|dust bowl|roaring twenties|wall street|ellis island|salem witch|boston tea party|trail of tears|pony express|transcontinental)\b/i;
 
     // Exclude foreign-only questions unless the question explicitly mentions the U.S./America
     const FOREIGN_COUNTRY_REGEX = /\b(haiti|haitian|france|french|russia|russian|soviet|germany|german|nazi|britain|british|england|english|scotland|ireland|spain|spanish|italy|italian|roman|rome|greece|greek|egypt|egyptian|china|chinese|japan|japanese|india|indian|brazil|argentina|chile|peru|canada|canadian|australia|australian|africa|african|ottoman|persia|viking|aztec|maya|inca)\b/i;
+
+    // Detects "Who was the 12th president?", "Which U.S. president...", etc.
+    const PRESIDENT_TRIVIA_REGEX = /\b(\d+(st|nd|rd|th)\s+(u\.s\.\s+|american\s+)?president|who was (the )?(u\.s\.\s+|american\s+)?president|which (u\.s\.\s+|american\s+)?president)\b/i;
+
+    function allowPresidentQuestionToday(dateKey) {
+      let hash = 0;
+      for (let i = 0; i < dateKey.length; i++) hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
+      return (hash % 4) === 0;
+    }
 
     const COLLECTION = "boppa_history";
     const SCORES_DOC = "quiz_history";
@@ -976,12 +991,8 @@
     const BONUS_DOC = "daily_bonus";
     const TIMELINE_DOC = "timeline_progress";
 
-    // Bumped one-time reset key for clearing today's (2026-12-30) quiz & bonus questions
-    const FORCE_RESET_KEY = "bkh_reset_2026_12_30_v2";
-    const FORCE_RESET_DATE = "2026-12-30";
-
     // =========================================================================
-    // 2. EXPANDED OFFLINE FALLBACK QUESTIONS (U.S. History ONLY)
+    // 2. OFFLINE FALLBACK BANKS (Multiple Choice, True/False & Hard Bonus)
     // =========================================================================
     const FALLBACK_QUESTIONS = [
       { id: "fb1", category: "U.S. History", q: "Which U.S. President issued the Emancipation Proclamation in 1863?", options: ["Ulysses S. Grant", "Abraham Lincoln", "Andrew Johnson", "James Buchanan"], answer: 1, exp: "Abraham Lincoln signed the Emancipation Proclamation on January 1, 1863." },
@@ -992,19 +1003,30 @@
       { id: "fb6", category: "U.S. History", q: "Where did the Constitutional Convention meet in 1787?", options: ["New York City", "Philadelphia", "Boston", "Williamsburg"], answer: 1, exp: "Delegates met at Independence Hall in Philadelphia." },
       { id: "fb7", category: "U.S. History", q: "Which battle is widely considered the turning point of the American Civil War in 1863?", options: ["Antietam", "Bull Run", "Gettysburg", "Shiloh"], answer: 2, exp: "The Union victory at Gettysburg in July 1863 ended Lee's invasion of the North." },
       { id: "fb8", category: "U.S. History", q: "What major canal opened in 1914, connecting the Atlantic and Pacific Oceans?", options: ["Suez Canal", "Erie Canal", "Panama Canal", "Welland Canal"], answer: 2, exp: "The Panama Canal opened in August 1914, built and controlled by the U.S. for decades." },
-      { id: "fb9", category: "U.S. History", q: "Which U.S. President established the Interstate Highway System in 1956?", options: ["Harry Truman", "Dwight D. Eisenhower", "John F. Kennedy", "Lyndon B. Johnson"], answer: 1, exp: "President Eisenhower signed the Federal-Aid Highway Act of 1956." },
-      { id: "fb10", category: "U.S. History", q: "In what year did the United States purchase Alaska from Russia?", options: ["1848", "1867", "1889", "1898"], answer: 1, exp: "Secretary of State William Seward negotiated the purchase for $7.2 million in 1867." },
-      { id: "fb11", category: "U.S. History", q: "Which U.S. President resigned from office in August 1974?", options: ["Lyndon B. Johnson", "Gerald Ford", "Richard Nixon", "Jimmy Carter"], answer: 2, exp: "Richard Nixon became the first and only U.S. President to resign following the Watergate scandal." },
-      { id: "fb12", category: "U.S. History", q: "Who wrote the influential 1776 pamphlet 'Common Sense' advocating American independence?", options: ["Thomas Jefferson", "Thomas Paine", "Benjamin Franklin", "John Adams"], answer: 1, exp: "Thomas Paine's 'Common Sense' rallied colonists to break from Great Britain." },
-      { id: "fb13", category: "U.S. History", q: "Which 1898 battleship exploded in Havana Harbor, sparking the Spanish-American War?", options: ["USS Constitution", "USS Maine", "USS Missouri", "USS Arizona"], answer: 1, exp: "The sinking of the USS Maine led to the rallying cry 'Remember the Maine!'" },
-      { id: "fb14", category: "U.S. History", q: "What was the name of the 1920s period when the sale of alcohol was banned nationwide?", options: ["Reconstruction", "Prohibition", "The Gilded Age", "The New Deal"], answer: 1, exp: "Prohibition lasted from 1920 to 1933 under the 18th Amendment." },
-      { id: "fb15", category: "U.S. History", q: "Which Native American woman served as a vital guide and interpreter for the Lewis and Clark expedition?", options: ["Pocahontas", "Sacagawea", "Sitting Bull", "Harriet Tubman"], answer: 1, exp: "Sacagawea traveled thousands of miles with the Corps of Discovery across the American West." },
-      { id: "fb16", category: "U.S. History", q: "Which 1945 conference brought together FDR, Winston Churchill, and Joseph Stalin to plan postwar Europe?", options: ["Paris Peace Conference", "Yalta Conference", "Camp David", "Geneva Summit"], answer: 1, exp: "The Yalta Conference took place in Crimea in February 1945." },
-      { id: "fb17", category: "U.S. History", q: "Which U.S. state was an independent republic from 1836 until it joined the Union in 1845?", options: ["California", "Texas", "Florida", "Vermont"], answer: 1, exp: "The Republic of Texas existed for nine years before U.S. annexation." },
-      { id: "fb18", category: "U.S. History", q: "In what city was the first shot of the American Civil War fired in April 1861?", options: ["Richmond, VA", "Charleston, SC", "Gettysburg, PA", "Vicksburg, MS"], answer: 1, exp: "Confederate forces fired on Fort Sumter in Charleston Harbor." },
-      { id: "fb19", category: "U.S. History", q: "Which U.S. President delivered the 'Mr. Gorbachev, tear down this wall!' speech in 1987?", options: ["Jimmy Carter", "Ronald Reagan", "George H.W. Bush", "Bill Clinton"], answer: 1, exp: "Ronald Reagan spoke at the Brandenburg Gate in West Berlin on June 12, 1987." },
-      { id: "fb20", category: "U.S. History", q: "What was the codename for the World War II project that developed the first atomic bomb?", options: ["Operation Overlord", "Manhattan Project", "Apollo Program", "Marshall Plan"], answer: 1, exp: "Led by J. Robert Oppenheimer and General Leslie Groves, it operated largely in Los Alamos, NM." },
-      { id: "fb21", category: "U.S. History", q: "Which famous abolitionist escaped slavery and helped dozens more flee via the Underground Railroad?", options: ["Sojourner Truth", "Harriet Tubman", "Susan B. Anthony", "Clara Barton"], answer: 1, exp: "Harriet Tubman made about 13 rescue missions back into the South." }
+      { id: "fb9", category: "U.S. History", q: "In what year did the United States purchase Alaska from Russia?", options: ["1848", "1867", "1889", "1898"], answer: 1, exp: "Secretary of State William Seward negotiated the purchase for $7.2 million in 1867." },
+      { id: "fb10", category: "U.S. History", q: "Who wrote the influential 1776 pamphlet 'Common Sense' advocating American independence?", options: ["Thomas Jefferson", "Thomas Paine", "Benjamin Franklin", "John Adams"], answer: 1, exp: "Thomas Paine's 'Common Sense' rallied colonists to break from Great Britain." },
+      { id: "fb11", category: "U.S. History", q: "Which 1898 battleship exploded in Havana Harbor, sparking the Spanish-American War?", options: ["USS Constitution", "USS Maine", "USS Missouri", "USS Arizona"], answer: 1, exp: "The sinking of the USS Maine led to the rallying cry 'Remember the Maine!'" },
+      { id: "fb12", category: "U.S. History", q: "What was the name of the 1920s period when the sale of alcohol was banned nationwide?", options: ["Reconstruction", "Prohibition", "The Gilded Age", "The New Deal"], answer: 1, exp: "Prohibition lasted from 1920 to 1933 under the 18th Amendment." },
+      { id: "fb13", category: "U.S. History", q: "Which Native American woman served as a vital guide and interpreter for the Lewis and Clark expedition?", options: ["Pocahontas", "Sacagawea", "Sitting Bull", "Harriet Tubman"], answer: 1, exp: "Sacagawea traveled thousands of miles with the Corps of Discovery across the American West." },
+      { id: "fb14", category: "U.S. History", q: "Which U.S. state was an independent republic from 1836 until it joined the Union in 1845?", options: ["California", "Texas", "Florida", "Vermont"], answer: 1, exp: "The Republic of Texas existed for nine years before U.S. annexation." },
+      { id: "fb15", category: "U.S. History", q: "In what city was the first shot of the American Civil War fired in April 1861?", options: ["Richmond, VA", "Charleston, SC", "Gettysburg, PA", "Vicksburg, MS"], answer: 1, exp: "Confederate forces fired on Fort Sumter in Charleston Harbor." },
+      { id: "fb16", category: "U.S. History", q: "What was the codename for the World War II project that developed the first atomic bomb?", options: ["Operation Overlord", "Manhattan Project", "Apollo Program", "Marshall Plan"], answer: 1, exp: "Led by J. Robert Oppenheimer and General Leslie Groves, it operated largely in Los Alamos, NM." },
+      { id: "fb17", category: "U.S. History", q: "Which famous abolitionist escaped slavery and helped dozens more flee via the Underground Railroad?", options: ["Sojourner Truth", "Harriet Tubman", "Susan B. Anthony", "Clara Barton"], answer: 1, exp: "Harriet Tubman made about 13 rescue missions back into the South." }
+    ];
+
+    const FALLBACK_TF_QUESTIONS = [
+      { id: "tf1", type: "tf", category: "True or False · U.S. History", q: "The Liberty Bell was cracked during the first ringing on July 4, 1776.", options: ["True", "False"], answer: 1, exp: "False! The Liberty Bell's famous crack didn't appear until the 1840s, nearly 70 years after 1776." },
+      { id: "tf2", type: "tf", category: "True or False · U.S. History", q: "The Star-Spangled Banner became the official U.S. national anthem in 1931.", options: ["True", "False"], answer: 0, exp: "True! President Herbert Hoover signed the bill making it official in 1931—117 years after the poem was written." },
+      { id: "tf3", type: "tf", category: "True or False · U.S. History", q: "The Pony Express operated for more than 10 years across the American West.", options: ["True", "False"], answer: 1, exp: "False! It only ran for about 18 months (April 1860 to October 1861) before the transcontinental telegraph replaced it." },
+      { id: "tf4", type: "tf", category: "True or False · U.S. History", q: "Alaska was purchased from Russia in 1867 for less than $10 million.", options: ["True", "False"], answer: 0, exp: "True! The U.S. bought Alaska for $7.2 million—about two cents an acre." },
+      { id: "tf5", type: "tf", category: "True or False · U.S. History", q: "The U.S. Constitution specifically mandates that there must be 9 Supreme Court justices.", options: ["True", "False"], answer: 1, exp: "False! Congress sets the number, which ranged from 6 to 10 before settling at 9 in 1869." },
+      { id: "tf6", type: "tf", category: "True or False · U.S. History", q: "Yellowstone became the world's first national park in 1872.", options: ["True", "False"], answer: 0, exp: "True! It was established 44 years before the National Park Service was even created." },
+      { id: "tf7", type: "tf", category: "True or False · U.S. History", q: "The Statue of Liberty was assembled in France and shipped to New York in one single piece.", options: ["True", "False"], answer: 1, exp: "False! It arrived in 350 individual pieces packed inside 214 crates in 1885." },
+      { id: "tf8", type: "tf", category: "True or False · U.S. History", q: "The Wright brothers' first powered flight in 1903 covered less distance than the wingspan of a modern Boeing 747.", options: ["True", "False"], answer: 0, exp: "True! It lasted 12 seconds and flew 120 feet." },
+      { id: "tf9", type: "tf", category: "True or False · U.S. History", q: "Harvard University was founded before the Declaration of Independence was signed.", options: ["True", "False"], answer: 0, exp: "True! Harvard was founded in 1636—140 years before 1776." },
+      { id: "tf10", type: "tf", category: "True or False · U.S. History", q: "The Erie Canal opened in the early 1900s to connect the Atlantic and Pacific Oceans.", options: ["True", "False"], answer: 1, exp: "False! The Erie Canal opened in 1825 and connected the Great Lakes to New York City." },
+      { id: "tf11", type: "tf", category: "True or False · U.S. History", q: "The Battle of New Orleans during the War of 1812 was fought after the peace treaty had already been signed.", options: ["True", "False"], answer: 0, exp: "True! Slow travel meant news of the Treaty of Ghent (Dec 1814) hadn't reached Louisiana yet." },
+      { id: "tf12", type: "tf", category: "True or False · U.S. History", q: "The first woman elected to the U.S. Congress took office after the 19th Amendment was ratified.", options: ["True", "False"], answer: 1, exp: "False! Jeannette Rankin of Montana was elected in 1916—four years before the 19th Amendment in 1920." }
     ];
 
     const FALLBACK_HARD_QUESTIONS = [
@@ -1023,7 +1045,7 @@
     ];
 
     // =========================================================================
-    // 3. WEEKLY TIMELINE EVENTS BANK (U.S. History)
+    // 3. TIMELINE EVENTS BANK (Used for Weekly Mini-Game + Daily Before/After)
     // =========================================================================
     const TIMELINE_EVENTS = [
       { id: "t1", year: 1607, text: "Jamestown becomes the first permanent English settlement in America" },
@@ -1041,7 +1063,11 @@
       { id: "t13", year: 1941, text: "Attack on Pearl Harbor brings the U.S. into World War II" },
       { id: "t14", year: 1956, text: "Eisenhower signs the Interstate Highway System into law" },
       { id: "t15", year: 1969, text: "Apollo 11 lands the first humans on the Moon" },
-      { id: "t16", year: 1976, text: "United States celebrates its Bicentennial" }
+      { id: "t16", year: 1976, text: "United States celebrates its Bicentennial" },
+      { id: "t17", year: 1867, text: "United States purchases Alaska from Russia" },
+      { id: "t18", year: 1898, text: "USS Maine explodes in Havana Harbor" },
+      { id: "t19", year: 1914, text: "Panama Canal opens to ship traffic" },
+      { id: "t20", year: 1931, text: "Star-Spangled Banner becomes the official U.S. national anthem" }
     ];
 
     // =========================================================================
@@ -1069,7 +1095,7 @@
     ];
 
     // =========================================================================
-    // 5. APP STATE & DATE HELPERS
+    // 5. APP STATE & HELPERS
     // =========================================================================
     let currentPlayer = localStorage.getItem("bkh_player") || "Boppa";
     if (!PLAYERS.includes(currentPlayer)) currentPlayer = "Boppa";
@@ -1164,6 +1190,12 @@
         .replace(/"/g, "&quot;");
     }
 
+    function decodeHtmlEntities(str) {
+      const txt = document.createElement("textarea");
+      txt.innerHTML = str || "";
+      return txt.value;
+    }
+
     function normalizeQText(str) {
       return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     }
@@ -1219,47 +1251,11 @@
       return (rec.score || 0) + (rec.bonusCorrect ? 1 : 0);
     }
 
-    // One-time reset of today's (2026-12-30) quiz & bonus questions
-    async function clearTodayOnceIfNeeded() {
-      const todayKey = getDateKey(0);
-      if (todayKey !== FORCE_RESET_DATE) return false;
-      if (localStorage.getItem(FORCE_RESET_KEY)) return false;
-
-      localStorage.setItem(FORCE_RESET_KEY, "1");
-      delete dailyQuestions[todayKey];
-      delete dailyBonus[todayKey];
-      delete quizHistory[todayKey];
-      delete bonusRevealedForSession[`${todayKey}_${currentPlayer}`];
-
-      localStorage.setItem("bkh_questions_cache", JSON.stringify(dailyQuestions));
-      localStorage.setItem("bkh_bonus_cache", JSON.stringify(dailyBonus));
-      localStorage.setItem("bkh_scores_cache", JSON.stringify(quizHistory));
-
-      if (db) {
-        try {
-          await Promise.all([
-            db.collection(COLLECTION).doc(QUESTIONS_DOC).update({
-              [`days.${todayKey}`]: firebase.firestore.FieldValue.delete()
-            }).catch(() => {}),
-            db.collection(COLLECTION).doc(BONUS_DOC).update({
-              [`days.${todayKey}`]: firebase.firestore.FieldValue.delete()
-            }).catch(() => {}),
-            db.collection(COLLECTION).doc(SCORES_DOC).update({
-              [`days.${todayKey}`]: firebase.firestore.FieldValue.delete()
-            }).catch(() => {})
-          ]);
-        } catch (err) {
-          console.warn("Could not clear today's remote docs:", err);
-        }
-      }
-      return true;
-    }
-
     // =========================================================================
     // 6. WEEKLY TIMELINE MINI-GAME ("PUT THESE IN ORDER")
     // =========================================================================
     function getWeeklyTimelineEvents(weekStartKey) {
-      return seededPick(TIMELINE_EVENTS, 4, `timeline_${weekStartKey}`);
+      return seededPick(TIMELINE_EVENTS.slice(0, 16), 4, `timeline_${weekStartKey}`);
     }
 
     function initDraftTimelineOrder() {
@@ -1385,6 +1381,7 @@
     }
 
     async function fetchWikiContextForQuestion(q) {
+      if (q.type === "tf" || q.type === "ba") return;
       const key = q.id;
       if (wikiSummaryCache[key] || wikiFetchInFlight.has(key)) return;
       wikiFetchInFlight.add(key);
@@ -1421,18 +1418,88 @@
     }
 
     // =========================================================================
-    // 8. THE TRIVIA API (STRICT U.S. HISTORY + DEDUPLICATED) + FIREBASE CACHING
+    // 8. MIXED DAILY QUIZ BUILDER (Multiple Choice + True/False + Before/After)
     // =========================================================================
+    function generateBeforeAfterQuestion(dateKey, usedIds) {
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const pair = seededPick(TIMELINE_EVENTS, 2, `ba_${dateKey}_${attempt}`);
+        if (pair.length < 2 || pair[0].year === pair[1].year) continue;
+        const [a, b] = pair;
+        const id = `ba_${[a.id, b.id].sort().join("_")}`;
+        if (usedIds.has(id) && attempt < 20) continue;
+
+        const firstIdx = a.year < b.year ? 0 : 1;
+        const earlier = firstIdx === 0 ? a : b;
+        const later = firstIdx === 0 ? b : a;
+
+        return {
+          id,
+          type: "ba",
+          category: "Before or After? · U.S. History",
+          q: "Which of these U.S. history events happened FIRST?",
+          options: [a.text, b.text],
+          answer: firstIdx,
+          exp: `${earlier.text} (${earlier.year}) happened ${later.year - earlier.year} years before ${later.text} (${later.year}).`
+        };
+      }
+      return null;
+    }
+
+    async function fetchTrueFalseQuestion(dateKey, usedIds, usedTexts) {
+      try {
+        const res = await fetch("https://opentdb.com/api.php?amount=15&category=23&type=boolean");
+        if (!res.ok) throw new Error("OpenTDB request failed");
+        const data = await res.json();
+        const results = data.results || [];
+
+        for (const item of results) {
+          const qText = decodeHtmlEntities(item.question);
+          const norm = normalizeQText(qText);
+          if (!US_HISTORY_REGEX.test(qText)) continue;
+          const mentionsUsExplicitly = /\b(united states|u\.s\.|u\.s\.a\.|usa|america|american)\b/i.test(qText);
+          if (FOREIGN_COUNTRY_REGEX.test(qText) && !mentionsUsExplicitly) continue;
+          if (usedTexts.has(norm)) continue;
+
+          const isTrue = item.correct_answer === "True";
+          return {
+            id: `otdb_tf_${dateKey}`,
+            type: "tf",
+            category: "True or False · U.S. History",
+            q: qText,
+            options: ["True", "False"],
+            answer: isTrue ? 0 : 1,
+            exp: `The correct answer is ${item.correct_answer}.`
+          };
+        }
+      } catch (err) {
+        console.warn("OpenTDB True/False fallback used:", err);
+      }
+
+      const freshTf = FALLBACK_TF_QUESTIONS.filter(q => !usedIds.has(q.id) && !usedTexts.has(normalizeQText(q.q)));
+      const pool = freshTf.length ? freshTf : FALLBACK_TF_QUESTIONS;
+      return seededPick(pool, 1, `tf_${dateKey}`)[0];
+    }
+
     function getUnusedFallbackQuestions(bank, count, dateKey, usedIds, usedTexts) {
-      const fresh = bank.filter(q =>
-        !usedIds.has(q.id) && !usedTexts.has(normalizeQText(q.q))
-      );
+      const allowPres = allowPresidentQuestionToday(dateKey);
+      let presPicked = 0;
+
+      const fresh = bank.filter(q => {
+        if (usedIds.has(q.id) || usedTexts.has(normalizeQText(q.q))) return false;
+        const isPres = PRESIDENT_TRIVIA_REGEX.test(q.q);
+        if (isPres && (!allowPres || presPicked >= 1)) return false;
+        if (isPres) presPicked++;
+        return true;
+      });
       const pool = fresh.length >= count ? fresh : bank;
       return seededPick(pool, count, dateKey);
     }
 
-    async function fetchUniqueUsQuestionsFromApi(difficulties, neededCount, usedIds, usedTexts, maxAttempts = 3) {
+    async function fetchUniqueUsQuestionsFromApi(difficulties, neededCount, usedIds, usedTexts, maxAttempts = 3, dateKey = getDateKey(0)) {
+      const allowPres = allowPresidentQuestionToday(dateKey);
+      let presPicked = 0;
       const picked = [];
+
       for (let attempt = 0; attempt < maxAttempts && picked.length < neededCount; attempt++) {
         const apiUrl = `https://the-trivia-api.com/v2/questions?categories=history&limit=50&difficulties=${difficulties}&region=US`;
         const res = await fetch(apiUrl);
@@ -1447,6 +1514,10 @@
           const mentionsUsExplicitly = /\b(united states|u\.s\.|u\.s\.a\.|usa|america|american)\b/i.test(qText);
           if (FOREIGN_COUNTRY_REGEX.test(qText) && !mentionsUsExplicitly) continue;
           if (usedIds.has(item.id) || usedTexts.has(norm)) continue;
+
+          const isPres = PRESIDENT_TRIVIA_REGEX.test(qText);
+          if (isPres && (!allowPres || presPicked >= 1)) continue;
+          if (isPres) presPicked++;
 
           usedIds.add(item.id);
           usedTexts.add(norm);
@@ -1465,7 +1536,7 @@
       isFetchingTodayQuestions = true;
 
       const sourceTag = document.getElementById("quizSourceTag");
-      if (sourceTag) sourceTag.textContent = "Fetching fresh U.S. History...";
+      if (sourceTag) sourceTag.textContent = "Building today's mix...";
 
       try {
         if (db) {
@@ -1482,28 +1553,54 @@
         }
 
         const { usedIds, usedTexts } = getPreviouslyUsedQuestionSets(dateKey);
-        const freshApiQs = await fetchUniqueUsQuestionsFromApi("easy,medium", 3, usedIds, usedTexts, 3);
+        const formatted = [];
 
-        const formatted = freshApiQs.map((item, idx) => {
-          const allOptions = shuffleArray([item.correctAnswer, ...item.incorrectAnswers]);
-          const correctIndex = allOptions.indexOf(item.correctAnswer);
-          return {
-            id: item.id || `api_${dateKey}_${idx}`,
-            category: formatDifficulty(item.difficulty),
-            q: item.question.text,
-            options: allOptions,
-            answer: correctIndex,
-            exp: `The correct answer is ${item.correctAnswer}.`
-          };
-        });
+        // Slot 1: Multiple Choice from The Trivia API (fallback to U.S. MC bank)
+        try {
+          const freshApiQs = await fetchUniqueUsQuestionsFromApi("easy,medium", 1, usedIds, usedTexts, 3, dateKey);
+          if (freshApiQs.length > 0) {
+            const item = freshApiQs[0];
+            const allOptions = shuffleArray([item.correctAnswer, ...item.incorrectAnswers]);
+            formatted.push({
+              id: item.id || `api_${dateKey}_0`,
+              type: "mc",
+              category: formatDifficulty(item.difficulty),
+              q: item.question.text,
+              options: allOptions,
+              answer: allOptions.indexOf(item.correctAnswer),
+              exp: `The correct answer is ${item.correctAnswer}.`
+            });
+          }
+        } catch (err) {
+          console.warn("MC API fetch failed, using fallback:", err);
+        }
 
+        if (formatted.length < 1) {
+          const fb = getUnusedFallbackQuestions(FALLBACK_QUESTIONS, 1, dateKey, usedIds, usedTexts)[0];
+          formatted.push({ ...fb, type: "mc" });
+        }
+
+        // Slot 2: True or False (Open Trivia DB U.S. filter, fallback to U.S. T/F bank)
+        const tfQ = await fetchTrueFalseQuestion(dateKey, usedIds, usedTexts);
+        if (tfQ) {
+          usedIds.add(tfQ.id);
+          usedTexts.add(normalizeQText(tfQ.q));
+          formatted.push(tfQ);
+        }
+
+        // Slot 3: Before or After? (from TIMELINE_EVENTS)
+        const baQ = generateBeforeAfterQuestion(dateKey, usedIds);
+        if (baQ) {
+          usedIds.add(baQ.id);
+          formatted.push(baQ);
+        }
+
+        // Top up to 3 if anything was skipped
         if (formatted.length < 3) {
-          const fallbacks = getUnusedFallbackQuestions(FALLBACK_QUESTIONS, 3 - formatted.length, dateKey, usedIds, usedTexts);
-          for (const fb of fallbacks) {
+          const extras = getUnusedFallbackQuestions(FALLBACK_QUESTIONS, 3 - formatted.length, `${dateKey}_extra`, usedIds, usedTexts);
+          for (const ex of extras) {
             if (formatted.length >= 3) break;
-            if (!formatted.some(item => normalizeQText(item.q) === normalizeQText(fb.q))) {
-              formatted.push(fb);
-            }
+            formatted.push({ ...ex, type: "mc" });
           }
         }
 
@@ -1552,7 +1649,7 @@
         }
 
         const { usedIds, usedTexts } = getPreviouslyUsedQuestionSets(dateKey);
-        const freshHard = await fetchUniqueUsQuestionsFromApi("hard", 1, usedIds, usedTexts, 3);
+        const freshHard = await fetchUniqueUsQuestionsFromApi("hard", 1, usedIds, usedTexts, 3, dateKey);
 
         let bonusQ;
         if (freshHard.length > 0) {
@@ -1560,6 +1657,7 @@
           const allOptions = shuffleArray([item.correctAnswer, ...item.incorrectAnswers]);
           bonusQ = {
             id: item.id || `bonus_${dateKey}`,
+            type: "mc",
             category: "Bonus · Hard",
             q: item.question.text,
             options: allOptions,
@@ -1567,7 +1665,7 @@
             exp: `The correct answer is ${item.correctAnswer}.`
           };
         } else {
-          bonusQ = getUnusedFallbackQuestions(FALLBACK_HARD_QUESTIONS, 1, `hard_${dateKey}`, usedIds, usedTexts)[0];
+          bonusQ = { ...getUnusedFallbackQuestions(FALLBACK_HARD_QUESTIONS, 1, `hard_${dateKey}`, usedIds, usedTexts)[0], type: "mc" };
         }
 
         dailyBonus[dateKey] = bonusQ;
@@ -1582,7 +1680,7 @@
       } catch (err) {
         console.warn("Using offline hard bonus question:", err);
         const { usedIds, usedTexts } = getPreviouslyUsedQuestionSets(dateKey);
-        dailyBonus[dateKey] = getUnusedFallbackQuestions(FALLBACK_HARD_QUESTIONS, 1, `hard_${dateKey}`, usedIds, usedTexts)[0];
+        dailyBonus[dateKey] = { ...getUnusedFallbackQuestions(FALLBACK_HARD_QUESTIONS, 1, `hard_${dateKey}`, usedIds, usedTexts)[0], type: "mc" };
       } finally {
         isFetchingBonusQuestion = false;
         renderQuiz();
@@ -1893,6 +1991,7 @@
     }
 
     function renderWikiBlock(q) {
+      if (q.type === "tf" || q.type === "ba") return "";
       const wiki = wikiSummaryCache[q.id];
       if (!wiki && !wikiFetchInFlight.has(q.id)) fetchWikiContextForQuestion(q);
 
@@ -1927,9 +2026,8 @@
         return;
       }
 
-      const allFallback = qs.every(q => q.id?.startsWith("fb"));
       if (sourceTag) {
-        sourceTag.textContent = allFallback ? "Offline Backup · U.S. History" : "Live · U.S. History";
+        sourceTag.textContent = "Mixed · MC, T/F & Before/After";
       }
 
       const rec = quizHistory[todayKey]?.[currentPlayer] || { answers: {}, score: 0, completed: false };
@@ -1941,6 +2039,8 @@
       container.innerHTML = qs.map((q, qIdx) => {
         const userAns = rec.answers[qIdx];
         const isAnswered = userAns !== undefined;
+        const isTwoOption = q.options.length === 2;
+        const tagClass = q.type === "tf" ? "tag tag-tf" : q.type === "ba" ? "tag tag-ba" : "tag";
 
         const optsHtml = q.options.map((opt, oIdx) => {
           let cls = "option-btn";
@@ -1948,10 +2048,11 @@
             if (oIdx === q.answer) cls += " correct";
             else if (oIdx === userAns && userAns !== q.answer) cls += " wrong";
           }
+          const badgeLabel = q.type === "tf" ? (opt === "True" ? "T" : "F") : letters[oIdx];
           return `
             <button class="${cls}" ${isAnswered ? "disabled" : ""} onclick="saveQuizAnswer('${todayKey}', ${qIdx}, ${oIdx})">
-              <span class="option-letter">${letters[oIdx]}</span>
-              <span>${opt}</span>
+              <span class="option-letter">${badgeLabel}</span>
+              <span>${escapeHtml(opt)}</span>
             </button>
           `;
         }).join("");
@@ -1968,9 +2069,9 @@
 
         return `
           <div class="question-box">
-            <span class="tag">${q.category}</span>
-            <div class="question-text">${qIdx + 1}. ${q.q}</div>
-            <div class="options">${optsHtml}</div>
+            <span class="${tagClass}">${escapeHtml(q.category)}</span>
+            <div class="question-text">${qIdx + 1}. ${escapeHtml(q.q)}</div>
+            <div class="options ${isTwoOption && q.type === 'tf' ? 'two-col' : ''}">${optsHtml}</div>
             ${expHtml}
           </div>
         `;
@@ -2031,7 +2132,7 @@
             return `
               <button class="${cls}" ${hasAnsweredBonus ? "disabled" : ""} onclick="saveBonusAnswer('${todayKey}', ${oIdx})">
                 <span class="option-letter">${letters[oIdx]}</span>
-                <span>${opt}</span>
+                <span>${escapeHtml(opt)}</span>
               </button>
             `;
           }).join("");
@@ -2377,7 +2478,7 @@
     // =========================================================================
     // 13. BOOTSTRAP
     // =========================================================================
-    (async function bootstrap() {
+    (function bootstrap() {
       document.getElementById("headerDate").textContent = formatDisplayDate();
       document.documentElement.style.setProperty("--font-scale", textScale);
 
@@ -2393,8 +2494,6 @@
         const cachedTimeline = localStorage.getItem("bkh_timeline_cache");
         if (cachedTimeline) timelineProgress = JSON.parse(cachedTimeline);
       } catch (_) {}
-
-      await clearTodayOnceIfNeeded();
 
       currentFactIdx = Math.floor(new Date().getDate() % US_FACTS.length);
 
